@@ -1,0 +1,52 @@
+# Launchcheck
+
+Checks whether an app built with AI tools is ready to go online. You sign in with GitHub and pick one of your public repos. The report lists exposed keys, pages and routes that open without logging in, unchecked input and missing rate limits. Each problem comes with a plain explanation and a prompt to paste into an AI coding tool.
+
+## Run it on your computer
+
+You need Node.js 22 or newer.
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The example report at `/example` works straight away. To check your own repos:
+
+1. Create an OAuth app at https://github.com/settings/developers. Set the homepage to `http://localhost:3000` and the callback URL to `http://localhost:3000/api/auth/callback`.
+2. Copy `.env.example` to `.env.local`.
+3. Fill in `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `SESSION_SECRET` (any random text of 32 characters or more). Restart the site.
+
+`ANTHROPIC_API_KEY` is optional. With it, Claude rewrites each explanation and prompt to fit the app. Without it, reports use the text in `src/scanner/advice.ts`.
+
+## Put it online (Vercel)
+
+1. Import the GitHub repo in Vercel.
+2. Create a second GitHub OAuth app for the live address, with the callback `https://YOUR-SITE/api/auth/callback`.
+3. Add the settings from `.env.example`, including `APP_URL`.
+4. Add an Upstash Redis store from the Vercel Marketplace. Without it, rate limits are counted per server and can be passed.
+5. Set a monthly spending limit in the Claude Console if you use `ANTHROPIC_API_KEY`.
+
+## What it can read
+
+| Check | Works on |
+| --- | --- |
+| Exposed keys | Text files in any language |
+| Login on pages and routes | Next.js (app and pages folders, server actions, middleware), Express, Fastify, Hono, Supabase edge functions |
+| Database rules | Supabase migrations, Firebase rules |
+| Input checks and rate limits | The same routes as the login check |
+
+It reads code without running it. It can miss problems and raise false alarms. It does not look at old commits, where deleted keys can still be found.
+
+## Tests
+
+`npm test` runs the scanner on five sample apps in `src/samples` and on the short cases in `test/styles.test.ts`. The problems in them were planted on purpose, and the tests fail if one is missed or if anything extra is reported. Add a new case whenever the scanner gets something wrong.
+
+## How it protects people
+
+- GitHub sign-in asks for no permissions, so it sees public information only.
+- You can check only repos you can make changes to.
+- Code is unpacked in memory, never saved and never run. Size limits stop oversized archives.
+- Found keys are cut to their first six characters before they reach a report. Code around a found key is never sent to the AI, and other code is searched for keys first.
+- The sign-in cookie is encrypted and cannot be read by scripts. Signing out also ends the GitHub access.
+- Every page has a content security policy. Checks and sign-ins are rate limited.
