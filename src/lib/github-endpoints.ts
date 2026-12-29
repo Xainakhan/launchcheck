@@ -9,5 +9,9 @@ const encodePath = (path: string) => path.split("/").map(encodeURIComponent).joi
 /** One line of a file on github.com. */
 export const fileUrl = (repo: string, branch: string, file: string, line: number) => `${GITHUB_SITE}/${repo}/blob/${encodePath(branch)}/${encodePath(file)}#L${line}`;
 
-export const archiveUrl = (owner: string, name: string, branch: string) =>
-  `${GITHUB_DOWNLOADS}/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/tar.gz/refs/heads/${encodePath(branch)}`;
+/** The API path that hands out a download link for one branch. */
+export const archivePath = (owner: string, name: string, branch: string) =>
+  `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/tarball/refs/heads/${encodePath(branch)}`;
+
+/** GitHub's own page for choosing which repos our app may read. */
+export const chooseReposUrl = (appSlug: string) => `${GITHUB_SITE}/apps/${encodeURIComponent(appSlug)}/installations/new`;

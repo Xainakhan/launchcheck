@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { appUrl, authConfig } from "@/lib/env";
-import { getViewer } from "@/lib/github";
+import { getViewer } from "@/lib/github-api";
 import { exchangeCode } from "@/lib/github-oauth";
 import { clientIp, RULES, secondsToWait } from "@/lib/rate-limit";
 import { saveSession, takeFlow } from "@/lib/session";

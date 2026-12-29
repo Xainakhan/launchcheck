@@ -12,6 +12,8 @@ export function authConfig() {
   return clientId && clientSecret && secret && secret.length >= MIN_SECRET_LENGTH ? { clientId, clientSecret, secret } : null;
 }
 
+/** The name of our GitHub App in its address. Until it is set, only public repos can be checked. */
+export const githubAppSlug = () => read("GITHUB_APP_SLUG");
 export const appUrl = (requestOrigin: string) => read("APP_URL")?.replace(/\/$/, "") ?? requestOrigin;
 export const anthropicKey = () => read("ANTHROPIC_API_KEY");
 export const redisConfig = () => {

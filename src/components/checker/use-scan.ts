@@ -35,14 +35,14 @@ export function useScan() {
   const running = useRef<AbortController | null>(null);
   useEffect(() => () => running.current?.abort(), []);
 
-  async function start(repo: string) {
+  async function start(repo: string, sharePrivateCode: boolean) {
     running.current?.abort();
     const abort = new AbortController();
     running.current = abort;
     setState({ stage: Stage.Running, repo, step: ScanStep.Download });
     const lost = () => setState({ stage: Stage.Failed, repo, message: CONNECTION_LOST, signIn: false });
     try {
-      const response = await fetch(AppPath.Scan, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repo }), signal: abort.signal });
+      const response = await fetch(AppPath.Scan, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repo, sharePrivateCode }), signal: abort.signal });
       if (!response.body) return lost();
       for await (const event of readEvents(response.body)) {
         setState(toState(event, repo));

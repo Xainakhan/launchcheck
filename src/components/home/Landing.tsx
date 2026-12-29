@@ -15,7 +15,7 @@ const LOOKS_FOR = [
 ];
 
 const STEPS = [
-  { name: "Pick a repo", about: "Sign in with GitHub and choose one of your public repos." },
+  { name: "Pick a repo", about: "Sign in with GitHub and choose one of your repos." },
   { name: "Read the report", about: "The most urgent problem comes first, explained in plain words." },
   { name: "Paste the prompt", about: "Each problem has a prompt for your AI coding tool that fixes it." },
 ];
@@ -25,7 +25,7 @@ function SignIn({ canSignIn }: { canSignIn: boolean }) {
   return <ButtonLink href={AppPath.Login}>Sign in with GitHub</ButtonLink>;
 }
 
-export function Landing({ message, canSignIn }: { message?: string; canSignIn: boolean }) {
+export function Landing({ message, canSignIn, readsPrivate }: { message?: string; canSignIn: boolean; readsPrivate: boolean }) {
   return (
     <>
       <Cover
@@ -70,7 +70,9 @@ export function Landing({ message, canSignIn }: { message?: string; canSignIn: b
             ))}
           </ol>
         </section>
-        <FinePrint>We ask GitHub for your public information only. We can&rsquo;t see private repos or change your code, and we don&rsquo;t keep a copy.</FinePrint>
+        <FinePrint>
+          {readsPrivate ? "We can read a private repo only after you choose it on GitHub, and you can take that back at any time." : "We ask GitHub for your public information only, so we can’t see private repos."} We can&rsquo;t change your code, and we don&rsquo;t keep a copy.
+        </FinePrint>
       </Container>
     </>
   );

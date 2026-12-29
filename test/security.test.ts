@@ -1,5 +1,3 @@
-import { gzipSync } from "node:zlib";
-import { pack } from "tar-stream";
 import { expect, test, vi } from "vitest";
 import { mergePrompt } from "@/lib/explain";
 import { RULES, secondsToWait } from "@/lib/rate-limit";
@@ -11,15 +9,7 @@ import { samples, shop } from "@/samples";
 import { fake } from "@/samples/keys";
 import { scan } from "@/scanner";
 import { redact } from "@/scanner/secrets";
-
-async function archive(entries: { name: string; body?: string; type?: "file" | "symlink" }[]) {
-  const tar = pack();
-  for (const { name, body = "", type = "file" } of entries) tar.entry({ name, type, ...(type === "symlink" ? { linkname: "/etc/passwd" } : {}) }, body);
-  tar.finalize();
-  const chunks: Buffer[] = [];
-  for await (const c of tar) chunks.push(c as Buffer);
-  return new Response(gzipSync(Buffer.concat(chunks))).body!;
-}
+import { archive } from "./fake-github";
 
 test("cookies cannot be read, changed or reused for something else", () => {
   const secret = "s".repeat(32);

@@ -25,7 +25,7 @@ export const newFlow = () => ({
 
 export function authorizeUrl(config: AuthConfig, base: string, flow: ReturnType<typeof newFlow>): URL {
   const url = new URL(`${GITHUB_SITE}/login/oauth/authorize`);
-  // No scope: GitHub then gives access to public information only.
+  // No scope: public information only, plus whatever repos the person shares with our GitHub App.
   url.search = new URLSearchParams({
     client_id: config.clientId,
     redirect_uri: callbackUrl(base),

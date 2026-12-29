@@ -127,10 +127,14 @@ export function findSecrets(files: Files): Hit[] {
   return hits;
 }
 
-/** Blanks out anything that looks like a secret, for code that leaves this server. */
+/** A whole private key with all its lines, or up to the end of the text when the last line is missing. */
+const PRIVATE_KEY_BLOCK = /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g;
+const keepLines = (removed: string) => REMOVED_SECRET + "\n".repeat(removed.split("\n").length - 1);
+
+/** Blanks out anything that looks like a secret, for code that leaves this server. Line numbers stay the same. */
 export function redact(text: string): string {
-  let out = text;
-  for (const re of [...PROVIDERS.map((p) => p.re), JWT, DB_URL, GOOGLE]) out = out.replace(re, REMOVED_SECRET);
+  let out = text.replace(PRIVATE_KEY_BLOCK, keepLines);
+  for (const re of [...PROVIDERS.map((p) => p.re), JWT, DB_URL, GOOGLE]) out = out.replace(re, keepLines);
   out = out.replace(ASSIGNMENT, (whole: string, _name: string, _quote: string, value: string) => whole.replace(value, REMOVED_SECRET));
   return out.replace(/["'`][A-Za-z0-9+/=_-]{32,}["'`]/g, REMOVED_VALUE);
 }

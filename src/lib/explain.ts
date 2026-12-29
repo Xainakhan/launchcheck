@@ -45,9 +45,10 @@ const usable = (text: string, max: number) => text.trim().length > 0 && text.len
 const usableRewrite = ({ what, task, steps }: Rewrite) =>
   usable(what, MAX_LENGTH.what) && usable(task, MAX_LENGTH.task) && steps.length > 0 && steps.length <= MAX_LENGTH.steps && steps.every((s) => usable(s, MAX_LENGTH.step));
 
-function snippet(files: Files, file: string, line: number): string {
-  const lines = files.get(file)?.split("\n") ?? [];
-  return redact(lines.slice(Math.max(0, line - SNIPPET.before), line + SNIPPET.after).map((l) => l.slice(0, SNIPPET.lineLength)).join("\n"));
+export function snippet(files: Files, file: string, line: number): string {
+  // Keys are removed before cutting, because half a key no longer looks like one.
+  const lines = redact(files.get(file) ?? "").split("\n");
+  return lines.slice(Math.max(0, line - SNIPPET.before), line + SNIPPET.after).map((l) => l.slice(0, SNIPPET.lineLength)).join("\n");
 }
 
 /** Puts the written task above our own list of places and rules, which stay as they are. */

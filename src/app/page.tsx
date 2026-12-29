@@ -1,7 +1,9 @@
 import { Checker } from "@/components/checker/Checker";
 import { Landing } from "@/components/home/Landing";
-import { anthropicKey, authConfig } from "@/lib/env";
-import { listRepos, UserError, type RepoSummary } from "@/lib/github";
+import { anthropicKey, authConfig, githubAppSlug } from "@/lib/env";
+import { UserError } from "@/lib/github-api";
+import { chooseReposUrl } from "@/lib/github-endpoints";
+import { listRepos, type RepoSummary } from "@/lib/github-repos";
 import { getSession } from "@/lib/session";
 import { signInProblemMessage } from "@/lib/sign-in-problem";
 
@@ -18,8 +20,9 @@ async function loadRepos(token: string): Promise<Loaded> {
 export default async function Home({ searchParams }: { searchParams: Promise<{ problem?: string | string[] }> }) {
   const session = await getSession();
   const loaded: Loaded | null = session && (await loadRepos(session.token));
-  if (loaded && "repos" in loaded) return <Checker repos={loaded.repos} usesAi={!!anthropicKey()} />;
+  const appSlug = githubAppSlug();
+  if (loaded && "repos" in loaded) return <Checker repos={loaded.repos} usesAi={!!anthropicKey()} shareUrl={appSlug && chooseReposUrl(appSlug)} />;
 
   const message = loaded?.problem ?? signInProblemMessage((await searchParams).problem);
-  return <Landing message={message} canSignIn={!!authConfig()} />;
+  return <Landing message={message} canSignIn={!!authConfig()} readsPrivate={!!appSlug} />;
 }

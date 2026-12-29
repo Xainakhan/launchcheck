@@ -2,7 +2,9 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { appUrl } from "@/lib/env";
 import { explainForApp } from "@/lib/explain";
-import { downloadRepo, getOwnPublicRepo, UserError } from "@/lib/github";
+import { UserError } from "@/lib/github-api";
+import { downloadRepo } from "@/lib/github-archive";
+import { findOwnRepo } from "@/lib/github-repos";
 import { HttpStatus } from "@/lib/http";
 import { RULES, secondsToWait } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/same-origin";
@@ -17,7 +19,8 @@ export const maxDuration = 180;
 const MAX_BODY_BYTES = 1_000;
 const MAX_REPO_LENGTH = 140;
 const REPO_NAME = /^[A-Za-z0-9-]{1,39}\/(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/;
-const Body = z.object({ repo: z.string().max(MAX_REPO_LENGTH).regex(REPO_NAME) }).strict();
+const Body = z.object({ repo: z.string().max(MAX_REPO_LENGTH).regex(REPO_NAME), sharePrivateCode: z.boolean() }).strict();
+type Body = z.infer<typeof Body>;
 
 const STREAM_HEADERS = { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" };
 
@@ -26,16 +29,22 @@ type Send = (event: ScanEvent) => void;
 const refuse = (status: HttpStatus, message: string, headers?: HeadersInit) =>
   Response.json({ type: ScanEventType.Error, message, signIn: status === HttpStatus.Unauthorized } satisfies ScanEvent, { status, headers });
 
-async function runScan(repoName: string, token: string, signal: AbortSignal, send: Send): Promise<void> {
+async function runScan({ repo: repoName, sharePrivateCode }: Body, token: string, signal: AbortSignal, send: Send): Promise<void> {
   send({ type: ScanEventType.Step, step: ScanStep.Download });
-  const repo = await getOwnPublicRepo(repoName, token);
-  const files = await downloadRepo(repo, signal);
-  if (!files.size) throw new UserError("This repo has no code files that we can read.");
-  send({ type: ScanEventType.Step, step: ScanStep.Check });
-  const checked = scan(files);
-  send({ type: ScanEventType.Step, step: ScanStep.Explain });
-  const { report, tailored } = await explainForApp(checked, files, signal);
-  send({ type: ScanEventType.Done, report, repo: repo.full_name, branch: repo.default_branch, tailored });
+  const repo = await findOwnRepo(repoName, token);
+  const files = await downloadRepo(repo, token, signal);
+  try {
+    if (!files.size) throw new UserError("This repo has no code files that we can read.");
+    send({ type: ScanEventType.Step, step: ScanStep.Check });
+    const checked = scan(files);
+    send({ type: ScanEventType.Step, step: ScanStep.Explain });
+    // Private code goes to the AI only when the person said yes to it.
+    const mayExplain = !repo.private || sharePrivateCode;
+    const { report, tailored } = mayExplain ? await explainForApp(checked, files, signal) : { report: checked, tailored: false };
+    send({ type: ScanEventType.Done, report, repo: repo.full_name, branch: repo.default_branch, tailored });
+  } finally {
+    files.clear();
+  }
 }
 
 function toErrorEvent(error: unknown): ScanEvent {
@@ -75,6 +84,6 @@ export async function POST(request: NextRequest) {
   const wait = await secondsToWait(RULES.scan, String(session.id));
   if (wait) return refuse(HttpStatus.TooManyRequests, `You have checked a lot of repos. Try again in ${Math.ceil(wait / MINUTE_SECONDS)} min.`, { "Retry-After": String(wait) });
 
-  const stream = eventStream(request.signal, (signal, send) => runScan(body.data.repo, session.token, signal, send));
+  const stream = eventStream(request.signal, (signal, send) => runScan(body.data, session.token, signal, send));
   return new Response(stream, { headers: STREAM_HEADERS });
 }

@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef } from "react";
-import type { RepoSummary } from "@/lib/github";
+import { useEffect, useRef, useState } from "react";
+import type { RepoSummary } from "@/lib/github-repos";
 import styles from "./Checker.module.css";
 import { RepoPicker } from "./RepoPicker";
 import { ScanFailed } from "./ScanFailed";
@@ -8,8 +8,17 @@ import { ScanProgress } from "./ScanProgress";
 import { ScanResult } from "./ScanResult";
 import { Stage, useScan } from "./use-scan";
 
-export function Checker({ repos, usesAi }: { repos: RepoSummary[]; usesAi: boolean }) {
+interface Props {
+  repos: RepoSummary[];
+  usesAi: boolean;
+  /** Where people choose which private repos we may read. Missing when the site checks public repos only. */
+  shareUrl?: string;
+}
+
+export function Checker({ repos, usesAi, shareUrl }: Props) {
   const { state, start, reset } = useScan();
+  const [sharePrivateCode, setSharePrivateCode] = useState(false);
+  const check = (repo: string) => start(repo, sharePrivateCode);
   const top = useRef<HTMLDivElement>(null);
 
   // Each stage replaces the page, so move the keyboard and the view to its start.
@@ -21,13 +30,15 @@ export function Checker({ repos, usesAi }: { repos: RepoSummary[]; usesAi: boole
   const view = () => {
     switch (state.stage) {
       case Stage.Choose:
-        return <RepoPicker repos={repos} usesAi={usesAi} onPick={start} />;
+        return (
+          <RepoPicker repos={repos} usesAi={usesAi} shareUrl={shareUrl} sharePrivateCode={sharePrivateCode} onSharePrivateCode={setSharePrivateCode} onPick={check} />
+        );
       case Stage.Running:
         return <ScanProgress repo={state.repo} step={state.step} onCancel={reset} />;
       case Stage.Failed:
-        return <ScanFailed repo={state.repo} message={state.message} signIn={state.signIn} onRetry={() => start(state.repo)} onBack={reset} />;
+        return <ScanFailed repo={state.repo} message={state.message} signIn={state.signIn} onRetry={() => check(state.repo)} onBack={reset} />;
       case Stage.Done:
-        return <ScanResult result={state.result} onRetry={() => start(state.result.repo)} onBack={reset} />;
+        return <ScanResult result={state.result} onRetry={() => check(state.result.repo)} onBack={reset} />;
     }
   };
 
