@@ -1,5 +1,14 @@
-import type { Files, Hit } from "./types";
 import { isExampleEnv, isTestPath, lineAt } from "./paths";
+import { RuleId, type Files, type Hit } from "./types";
+
+const SUPABASE_SERVICE_ROLE = "service_role";
+const PRIVATE_KEY = "Private key";
+const REMOVED_SECRET = "[secret removed]";
+const REMOVED_VALUE = '"[long value removed]"';
+/** Characters of a found key that may be shown. */
+const VISIBLE_CHARS = 6;
+/** Bits per character. Random keys score above this, ordinary words below it. */
+const RANDOM_ENTROPY = 3.5;
 
 const PROVIDERS: { name: string; re: RegExp }[] = [
   { name: "Anthropic key", re: /\bsk-ant-[A-Za-z0-9_-]{24,}/g },
@@ -18,7 +27,7 @@ const PROVIDERS: { name: string; re: RegExp }[] = [
   { name: "Hugging Face token", re: /\bhf_[A-Za-z0-9]{30,}/g },
   { name: "Supabase secret key", re: /\bsb_secret_[A-Za-z0-9_-]{20,}/g },
   {
-    name: "Private key",
+    name: PRIVATE_KEY,
     re: /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----(?:\\n|\s)+[A-Za-z0-9+/=]{40,}/g,
   },
 ];
@@ -35,7 +44,7 @@ const PLACEHOLDER =
   /your|example|xxxx|changeme|change[-_]me|placeholder|replace|dummy|sample|insert|\.\.\.|<|\$\{|\{\{|process\.env|import\.meta|1234567|abcdef0|test[-_]?key|redacted|\*{3}/i;
 
 /** Keep enough to recognise the key, never enough to use it. */
-export const mask = (secret: string) => `${secret.slice(0, 6)}••••`;
+export const mask = (secret: string) => `${secret.slice(0, VISIBLE_CHARS)}••••`;
 
 function entropy(s: string): number {
   const counts = new Map<string, number>();
@@ -71,28 +80,28 @@ export function findSecrets(files: Files): Hit[] {
 
     for (const { name, re } of PROVIDERS) {
       for (const m of text.matchAll(re)) {
-        if (!PLACEHOLDER.test(m[0])) add("live-key", m.index, name === "Private key" ? name : `${name} ${mask(m[0])}`, m[0]);
+        if (!PLACEHOLDER.test(m[0])) add(RuleId.LiveKey, m.index, name === PRIVATE_KEY ? name : `${name} ${mask(m[0])}`, m[0]);
       }
     }
     for (const m of text.matchAll(JWT)) {
       // Supabase "anon" keys are meant to be public. "service_role" skips every access rule.
-      if (jwtRole(m[1]!) === "service_role") add("live-key", m.index, "Supabase service_role key", m[0]);
+      if (jwtRole(m[1]!) === SUPABASE_SERVICE_ROLE) add(RuleId.LiveKey, m.index, "Supabase service_role key", m[0]);
     }
     for (const m of text.matchAll(DB_URL)) {
       const [url, , password, host] = m as unknown as [string, string, string, string];
       const local = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|host\.docker\.internal|[a-z_-]+)$/i.test(host);
       if (!local && !PLACEHOLDER.test(url) && !/^(password|pass|pwd|\[.*)$/i.test(password) && !/^[$%{]/.test(password))
-        add("live-key", m.index, `Database address with its password (${host})`, url);
+        add(RuleId.LiveKey, m.index, `Database address with its password (${host})`, url);
     }
     for (const m of text.matchAll(GOOGLE)) {
-      if (!PLACEHOLDER.test(m[0])) add("google-key", m.index, `Google key ${mask(m[0])}`, m[0]);
+      if (!PLACEHOLDER.test(m[0])) add(RuleId.GoogleKey, m.index, `Google key ${mask(m[0])}`, m[0]);
     }
 
     const names = new Set<string>();
     for (const m of text.matchAll(PUBLIC_PREFIX)) {
       if (PUBLIC_IS_BAD.test(m[0]) && !names.has(m[0]) && !/\.mdx?$/.test(file)) {
         names.add(m[0]);
-        add("browser-secret", m.index, m[0]);
+        add(RuleId.BrowserSecret, m.index, m[0]);
       }
     }
 
@@ -101,10 +110,10 @@ export function findSecrets(files: Files): Hit[] {
         const [, name, , value] = m as unknown as [string, string, string, string];
         const lineStart = text.slice(text.lastIndexOf("\n", m.index) + 1, m.index);
         const inComment = /^\s*(\*|\/\/|#|<!--)/.test(lineStart);
-        const random = /\d/.test(value) && /[a-z]/i.test(value) && entropy(value) >= 3.5;
+        const random = /\d/.test(value) && /[a-z]/i.test(value) && entropy(value) >= RANDOM_ENTROPY;
         const looksLikeCode = /^(https?:|\/|\.|@)|[()\s]/i.test(value) || /^[a-z]+\d{0,2}([-_.:]+([a-z]+\d{0,2}|\d{1,2}))+$/i.test(value);
         if (random && !inComment && !looksLikeCode && !PLACEHOLDER.test(value) && !/public|publishable|anon/i.test(name + value))
-          add("possible-secret", m.index + m[0].lastIndexOf(value), `${name} is written into the code`, value);
+          add(RuleId.PossibleSecret, m.index + m[0].lastIndexOf(value), `${name} is written into the code`, value);
       }
     }
 
@@ -112,7 +121,7 @@ export function findSecrets(files: Files): Hit[] {
     if (/(^|\/)\.env(\.[^/]+)?$/.test(file) && !isExampleEnv(file) && hits.length === before) {
       const m = /^\s*(?:export\s+)?(\w*(?:KEY|SECRET|TOKEN|PASSWORD|PASS|DATABASE_URL)\w*)\s*=\s*["']?([^\s"'#]{8,})/m.exec(text);
       if (m && !PLACEHOLDER.test(m[2]!) && !/PUBLIC|PUBLISHABLE|ANON|^VITE_/.test(m[1]!))
-        add("env-file", m.index, `${file.split("/").pop()} is saved in the repo`);
+        add(RuleId.EnvFile, m.index, `${file.split("/").pop()} is saved in the repo`);
     }
   }
   return hits;
@@ -121,7 +130,7 @@ export function findSecrets(files: Files): Hit[] {
 /** Blanks out anything that looks like a secret, for code that leaves this server. */
 export function redact(text: string): string {
   let out = text;
-  for (const re of [...PROVIDERS.map((p) => p.re), JWT, DB_URL, GOOGLE]) out = out.replace(re, "[secret removed]");
-  out = out.replace(ASSIGNMENT, (whole: string, _name: string, _quote: string, value: string) => whole.replace(value, "[secret removed]"));
-  return out.replace(/["'`][A-Za-z0-9+/=_-]{32,}["'`]/g, '"[long value removed]"');
+  for (const re of [...PROVIDERS.map((p) => p.re), JWT, DB_URL, GOOGLE]) out = out.replace(re, REMOVED_SECRET);
+  out = out.replace(ASSIGNMENT, (whole: string, _name: string, _quote: string, value: string) => whole.replace(value, REMOVED_SECRET));
+  return out.replace(/["'`][A-Za-z0-9+/=_-]{32,}["'`]/g, REMOVED_VALUE);
 }

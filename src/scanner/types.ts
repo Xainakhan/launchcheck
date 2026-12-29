@@ -1,5 +1,50 @@
-export type Severity = "critical" | "high" | "medium";
-export type CheckId = "keys" | "login" | "input";
+export enum Severity {
+  Critical = "critical",
+  High = "high",
+  Medium = "medium",
+}
+
+export enum CheckId {
+  Keys = "keys",
+  Login = "login",
+  Input = "input",
+}
+
+export enum CheckStatus {
+  Problems = "problems",
+  Clear = "clear",
+  /** There was nothing we know how to read, which is not a pass. */
+  Unknown = "unknown",
+}
+
+export enum Verdict {
+  Stop = "stop",
+  FixSoon = "fix-soon",
+  NothingFound = "nothing-found",
+  Partial = "partial",
+}
+
+export enum RuleId {
+  LiveKey = "live-key",
+  EnvFile = "env-file",
+  BrowserSecret = "browser-secret",
+  GoogleKey = "google-key",
+  PossibleSecret = "possible-secret",
+  AdminOpen = "admin-open",
+  WriteOpen = "write-open",
+  ReadOpen = "read-open",
+  WebhookOpen = "webhook-open",
+  PageOpen = "page-open",
+  RlsOff = "rls-off",
+  PolicyOpen = "policy-open",
+  FirebaseOpen = "firebase-open",
+  SqlInjection = "sql-injection",
+  BodyPassthrough = "body-passthrough",
+  InputUnchecked = "input-unchecked",
+  LimitLogin = "limit-login",
+  LimitCost = "limit-cost",
+  LimitPublic = "limit-public",
+}
 
 export interface Place {
   file: string;
@@ -12,27 +57,6 @@ export interface Place {
 export interface Hit extends Place {
   rule: RuleId;
 }
-
-export type RuleId =
-  | "live-key"
-  | "env-file"
-  | "browser-secret"
-  | "google-key"
-  | "possible-secret"
-  | "admin-open"
-  | "write-open"
-  | "read-open"
-  | "webhook-open"
-  | "page-open"
-  | "rls-off"
-  | "policy-open"
-  | "firebase-open"
-  | "sql-injection"
-  | "body-passthrough"
-  | "input-unchecked"
-  | "limit-login"
-  | "limit-cost"
-  | "limit-public";
 
 export interface Finding {
   id: RuleId;
@@ -47,13 +71,12 @@ export interface Finding {
 
 export interface CheckResult {
   id: CheckId;
-  /** "unknown" means there was nothing we know how to read, which is not a pass. */
-  status: "problems" | "clear" | "unknown";
+  status: CheckStatus;
   note: string;
 }
 
 export interface Report {
-  verdict: "stop" | "fix-soon" | "nothing-found" | "partial";
+  verdict: Verdict;
   findings: Finding[];
   checks: CheckResult[];
   filesRead: number;

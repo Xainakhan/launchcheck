@@ -1,0 +1,7 @@
+.notice {
+  max-width: var(--measure);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: #fef3c7;
+  color: #713f12;
+}

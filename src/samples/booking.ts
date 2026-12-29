@@ -1,4 +1,5 @@
 import { fake } from "./keys";
+import { RuleId } from "@/scanner/types";
 import type { Sample } from "./types";
 
 /** Clerk, Drizzle, wrappers, the pages folder and re-exported handlers: less tidy code. */
@@ -68,13 +69,13 @@ export default async function handler(req, res) {
     "lib/config.js": `module.exports = { sessionSecret: "${fake.generic}", region: "eu-west-2", apiKeyName: "x-booking-api-key" };`,
   },
   planted: [
-    ["live-key", "db/index.ts"],
-    ["read-open", "app/api/slots/route.ts"],
-    ["write-open", "app/api/slots/route.ts"],
-    ["input-unchecked", "app/api/slots/route.ts"],
-    ["limit-public", "app/api/slots/route.ts"],
-    ["input-unchecked", "server/bookings.ts"],
-    ["limit-cost", "server/bookings.ts"],
-    ["possible-secret", "lib/config.js"],
+    [RuleId.LiveKey, "db/index.ts"],
+    [RuleId.ReadOpen, "app/api/slots/route.ts"],
+    [RuleId.WriteOpen, "app/api/slots/route.ts"],
+    [RuleId.InputUnchecked, "app/api/slots/route.ts"],
+    [RuleId.LimitPublic, "app/api/slots/route.ts"],
+    [RuleId.InputUnchecked, "server/bookings.ts"],
+    [RuleId.LimitCost, "server/bookings.ts"],
+    [RuleId.PossibleSecret, "lib/config.js"],
   ],
 };

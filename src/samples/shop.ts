@@ -1,4 +1,5 @@
 import { fake } from "./keys";
+import { RuleId } from "@/scanner/types";
 import type { Sample } from "./types";
 
 /** A small Next.js shop with problems planted next to safe versions of the same thing. Also shown as the example report. */
@@ -147,18 +148,18 @@ export async function POST(req: Request) {
     "app/api/health/route.ts": `export async function GET() { return Response.json({ ok: true }); }`,
   },
   planted: [
-    ["live-key", "lib/ai.ts"],
-    ["browser-secret", "components/Checkout.tsx"],
-    ["admin-open", "app/admin/page.tsx"],
-    ["read-open", "app/api/orders/route.ts"],
-    ["write-open", "app/api/orders/route.ts"],
-    ["body-passthrough", "app/api/orders/route.ts"],
-    ["limit-public", "app/api/orders/route.ts"],
-    ["write-open", "app/api/orders/[id]/route.ts"],
-    ["limit-public", "app/api/orders/[id]/route.ts"],
-    ["limit-cost", "app/api/chat/route.ts"],
-    ["limit-login", "app/api/login/route.ts"],
-    ["sql-injection", "app/api/search/route.ts"],
-    ["webhook-open", "app/api/webhooks/stripe/route.ts"],
+    [RuleId.LiveKey, "lib/ai.ts"],
+    [RuleId.BrowserSecret, "components/Checkout.tsx"],
+    [RuleId.AdminOpen, "app/admin/page.tsx"],
+    [RuleId.ReadOpen, "app/api/orders/route.ts"],
+    [RuleId.WriteOpen, "app/api/orders/route.ts"],
+    [RuleId.BodyPassthrough, "app/api/orders/route.ts"],
+    [RuleId.LimitPublic, "app/api/orders/route.ts"],
+    [RuleId.WriteOpen, "app/api/orders/[id]/route.ts"],
+    [RuleId.LimitPublic, "app/api/orders/[id]/route.ts"],
+    [RuleId.LimitCost, "app/api/chat/route.ts"],
+    [RuleId.LimitLogin, "app/api/login/route.ts"],
+    [RuleId.SqlInjection, "app/api/search/route.ts"],
+    [RuleId.WebhookOpen, "app/api/webhooks/stripe/route.ts"],
   ],
 };

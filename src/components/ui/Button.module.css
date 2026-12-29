@@ -1,0 +1,25 @@
+.button {
+  display: inline-block;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+.primary {
+  background: var(--button-fill, var(--accent));
+  color: var(--button-ink, var(--on-accent));
+}
+.primary:hover {
+  background: color-mix(in oklab, var(--button-fill, var(--accent)), var(--button-hover, var(--ink)) 18%);
+}
+.quiet {
+  border-color: var(--button-line, var(--line-strong));
+  background: transparent;
+  color: inherit;
+}
+.quiet:hover {
+  background: color-mix(in oklab, transparent, currentColor 10%);
+}

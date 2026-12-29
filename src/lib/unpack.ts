@@ -2,7 +2,7 @@ import { Readable } from "node:stream";
 import { createGunzip } from "node:zlib";
 import { extract } from "tar-stream";
 import { MAX_FILE_BYTES, shouldRead } from "@/scanner/paths";
-import type { Files } from "@/scanner";
+import type { Files } from "@/scanner/types";
 
 export class TooLarge extends Error {}
 

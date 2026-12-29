@@ -1,4 +1,5 @@
 import { fake } from "./keys";
+import { RuleId } from "@/scanner/types";
 import type { Sample } from "./types";
 
 /** An Express API, where checks sit on routers in other files. */
@@ -71,13 +72,13 @@ exports.pool = new Pool({ connectionString: process.env.DATABASE_URL });
     "deploy.sh": `export AWS_ACCESS_KEY_ID=${fake.aws}\naws s3 sync . s3://bucket\n`,
   },
   planted: [
-    ["live-key", "deploy.sh"],
-    ["read-open", "routes/posts.js"],
-    ["write-open", "routes/posts.js"],
-    ["limit-public", "routes/posts.js"],
-    ["body-passthrough", "routes/posts.js"],
-    ["read-open", "routes/users.js"],
-    ["read-open", "routes/users.js"],
-    ["sql-injection", "routes/users.js"],
+    [RuleId.LiveKey, "deploy.sh"],
+    [RuleId.ReadOpen, "routes/posts.js"],
+    [RuleId.WriteOpen, "routes/posts.js"],
+    [RuleId.LimitPublic, "routes/posts.js"],
+    [RuleId.BodyPassthrough, "routes/posts.js"],
+    [RuleId.ReadOpen, "routes/users.js"],
+    [RuleId.ReadOpen, "routes/users.js"],
+    [RuleId.SqlInjection, "routes/users.js"],
   ],
 };

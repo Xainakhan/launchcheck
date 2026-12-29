@@ -1,0 +1,49 @@
+.header {
+  --button-line: var(--navy-line);
+  --focus: var(--sky);
+  border-bottom: 1px solid var(--navy-line);
+  background: var(--navy-deep);
+  color: var(--on-navy);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-height: 4rem;
+  padding-block: var(--space-2);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: inherit;
+  font-size: var(--text-large);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.mark {
+  width: 1.6rem;
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lines {
+  stroke: var(--on-navy-soft);
+  opacity: 0.55;
+}
+.tick {
+  stroke: var(--sky);
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.login {
+  color: var(--on-navy-soft);
+  overflow-wrap: anywhere;
+}

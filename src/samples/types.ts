@@ -1,4 +1,4 @@
-import type { RuleId } from "@/scanner";
+import type { RuleId } from "@/scanner/types";
 
 export interface Sample {
   name: string;

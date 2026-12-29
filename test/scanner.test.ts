@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { samples } from "@/samples";
 import { fake } from "@/samples/keys";
-import { scan } from "@/scanner";
+import { CheckId, CheckStatus, RuleId, scan, Verdict } from "@/scanner";
 import { score } from "./score";
 
 const run = (files: Record<string, string>) => scan(new Map(Object.entries(files)));
@@ -29,11 +29,11 @@ test("file names cannot add lines to the fix prompt", () => {
 
 test("a repo it cannot judge is not called clear", () => {
   const report = run({ "main.py": "print('hi')" });
-  expect(report.verdict).toBe("partial");
-  expect(report.checks.find((c) => c.id === "login")?.status).toBe("unknown");
+  expect(report.verdict).toBe(Verdict.Partial);
+  expect(report.checks.find((c) => c.id === CheckId.Login)?.status).toBe(CheckStatus.Unknown);
 });
 
 test("broken code does not stop the scan", () => {
   const report = run({ "app/api/x/route.ts": "export async function POST( {{{", "lib/k.ts": `const k = "${fake.openai}"` });
-  expect(report.findings.map((f) => f.id)).toContain("live-key");
+  expect(report.findings.map((f) => f.id)).toContain(RuleId.LiveKey);
 });

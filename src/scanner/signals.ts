@@ -1,22 +1,23 @@
 import type { Node } from "@babel/types";
-import { chain, lineOf, unwrap, walk, type Module, type Project } from "./code";
+import { chain, unwrap, walk, type Module, type Project } from "./code";
 
 /** What a piece of code does, gathered by reading it and the helpers it calls. */
-export type Signal =
-  | "auth"
-  | "signature"
-  | "validates"
-  | "limits"
-  | "readsBody"
-  | "dbRead"
-  | "dbWrite"
+export enum Signal {
+  Auth = "auth",
+  Signature = "signature",
+  Validates = "validates",
+  Limits = "limits",
+  ReadsBody = "readsBody",
+  DbRead = "dbRead",
+  DbWrite = "dbWrite",
   /** At least one database call does not go through a Supabase client that obeys row level security. */
-  | "dbUnguarded"
-  | "ai"
-  | "sends"
-  | "rejects"
-  | "passthrough"
-  | "password";
+  DbUnguarded = "dbUnguarded",
+  Ai = "ai",
+  Sends = "sends",
+  Rejects = "rejects",
+  Passthrough = "passthrough",
+  Password = "password",
+}
 
 export type Signals = Set<Signal>;
 
@@ -42,6 +43,11 @@ const REQUEST = /^(?:c\.|ctx\.|context\.)?(?:_?req(?:uest)?)(?:\.raw)?\.(json|fo
 
 export const isAuthName = (name: string) => AUTH_NAME.test(name);
 
+/** Status codes that turn a caller away. */
+const REFUSAL_CODES = new Set([401, 403]);
+/** How many helper calls deep to follow. */
+const FOLLOW_DEPTH = 3;
+
 const isBodyRead = (node: Node | null | undefined): boolean => {
   if (!node) return false;
   const inner = unwrap(node);
@@ -60,8 +66,8 @@ export function collect(project: Project, m: Module, root: Node, opts: Options =
   const db = { rls: 0, other: 0 };
 
   const visitName = (name: string) => {
-    if (LIMIT_NAME.test(name)) found.add("limits");
-    if (AUTH_NAME.test(name)) found.add("auth");
+    if (LIMIT_NAME.test(name)) found.add(Signal.Limits);
+    if (AUTH_NAME.test(name)) found.add(Signal.Auth);
   };
 
   const read = (node: Node, module: Module, depth: number) => {
@@ -87,24 +93,24 @@ export function collect(project: Project, m: Module, root: Node, opts: Options =
           const name = chain(n.callee as Node);
           const last = name.split(".").pop() ?? "";
           visitName(last);
-          if (LIMIT_NAME.test(name)) found.add("limits");
-          if (/^(jwt|jsonwebtoken|jose)\.verify$/i.test(name)) found.add("auth");
-          if (/^(redirect|notFound|forbidden|unauthorized)$/.test(last) || /\.(redirect|protect|sendStatus)$/.test(name)) found.add("rejects");
+          if (LIMIT_NAME.test(name)) found.add(Signal.Limits);
+          if (/^(jwt|jsonwebtoken|jose)\.verify$/i.test(name)) found.add(Signal.Auth);
+          if (/^(redirect|notFound|forbidden|unauthorized)$/.test(last) || /\.(redirect|protect|sendStatus)$/.test(name)) found.add(Signal.Rejects);
           if (/constructEvent(Async)?$|timingSafeEqual$|createHmac$|(webhook|wh)\w*\.verify$|verif\w*(signature|webhook)|webhooks\.unwrap$/i.test(name)) {
-            found.add("signature");
-            found.add("auth");
+            found.add(Signal.Signature);
+            found.add(Signal.Auth);
           }
           if (/\.(schema|inputSchema|input|inputValidator)(\.|$)/.test(name) || (SCHEMA_CALL.test(name) && !NOT_SCHEMA.test(name)) || /^(zValidator|sValidator|validationResult|checkSchema|celebrate|plainToInstance|validate(?!Request$)\w*|parseWithZod)$/.test(last))
-            found.add("validates");
-          if (REQUEST.test(name)) found.add("readsBody");
-          if (AI_CALL.test(name)) found.add("ai");
-          if (SEND_CALL.test(name)) found.add("sends");
+            found.add(Signal.Validates);
+          if (REQUEST.test(name)) found.add(Signal.ReadsBody);
+          if (AI_CALL.test(name)) found.add(Signal.Ai);
+          if (SEND_CALL.test(name)) found.add(Signal.Sends);
           // Only shows that a cookie is looked at, not that it is verified.
-          if (/cookies(\.\w+)*\.get$/.test(name) && n.arguments[0]?.type === "StringLiteral" && /session|token|auth|jwt/i.test(n.arguments[0].value)) found.add("auth");
-          if (/bcrypt\w*\.compare\w*$|argon2\w*\.verify$|verifyPassword$|comparePassword\w*$|signInWithPassword$/i.test(name)) found.add("password");
+          if (/cookies(\.\w+)*\.get$/.test(name) && n.arguments[0]?.type === "StringLiteral" && /session|token|auth|jwt/i.test(n.arguments[0].value)) found.add(Signal.Auth);
+          if (/bcrypt\w*\.compare\w*$|argon2\w*\.verify$|verifyPassword$|comparePassword\w*$|signInWithPassword$/i.test(name)) found.add(Signal.Password);
           if (last === "fetch") {
             const url = n.arguments[0] as Node | undefined;
-            if (url && AI_HOST.test(module.text.slice(url.start ?? 0, url.end ?? 0))) found.add("ai");
+            if (url && AI_HOST.test(module.text.slice(url.start ?? 0, url.end ?? 0))) found.add(Signal.Ai);
           }
 
           // Only look at the outermost call of a chain, so supabase.from("x").insert() counts once.
@@ -118,14 +124,14 @@ export function collect(project: Project, m: Module, root: Node, opts: Options =
             const sqlText = first ? module.text.slice(first.start ?? 0, first.end ?? 0) : "";
             const isRaw = /\.(query|execute|raw|unsafe|run|exec)$/.test(name);
             const writes = isRaw ? /\b(insert|update|delete|drop|alter)\b/i.test(sqlText) : DB_WRITE.test(name) || (isModel && !/\.(find\w*|aggregate)$/.test(name)) || /findBy\w+And(Update|Delete)$/.test(name);
-            found.add(writes ? "dbWrite" : "dbRead");
+            found.add(writes ? Signal.DbWrite : Signal.DbRead);
             /supabase|createClient|createServerClient/i.test(name) && !/admin|service/i.test(name) ? db.rls++ : db.other++;
             if (writes) {
               walk(n, (a, up) => {
                 const wholeBody = (a.type === "Identifier" && bodyVars.has(a.name)) || (a.type === "MemberExpression" && /^req(uest)?\.body$/.test(chain(a)));
                 const p = up[up.length - 1];
                 if (wholeBody && p && !(p.type === "MemberExpression" && p.object === a) && !(p.type === "ObjectProperty" && p.key === a && !p.shorthand)) {
-                  if (p.type === "SpreadElement" || p.type === "CallExpression" || p.type === "NewExpression" || (p.type === "ObjectProperty" && /^(data|set|\$set)$/.test(chain(p.key as Node)))) found.add("passthrough");
+                  if (p.type === "SpreadElement" || p.type === "CallExpression" || p.type === "NewExpression" || (p.type === "ObjectProperty" && /^(data|set|\$set)$/.test(chain(p.key as Node)))) found.add(Signal.Passthrough);
                 }
               });
             }
@@ -142,7 +148,7 @@ export function collect(project: Project, m: Module, root: Node, opts: Options =
         case "TaggedTemplateExpression": {
           const name = chain(n.tag as Node);
           if (/(^|\.)(sql|\$queryRaw|\$executeRaw)$/.test(name) && !/^\s*$/.test(n.quasi.quasis[0]?.value.raw ?? "")) {
-            found.add(/^\s*(insert|update|delete|with[\s\S]*\b(insert|update|delete)\b)/i.test(n.quasi.quasis[0]!.value.raw) ? "dbWrite" : "dbRead");
+            found.add(/^\s*(insert|update|delete|with[\s\S]*\b(insert|update|delete)\b)/i.test(n.quasi.quasis[0]!.value.raw) ? Signal.DbWrite : Signal.DbRead);
             db.other++;
           }
           return;
@@ -151,27 +157,27 @@ export function collect(project: Project, m: Module, root: Node, opts: Options =
         case "MemberExpression":
         case "OptionalMemberExpression": {
           const name = chain(n);
-          if (REQUEST.test(name)) found.add("readsBody");
-          if (/^(req|request|ctx|c|context|event\.locals|locals|res\.locals)\.(user|session|auth|userId)$/.test(name)) found.add("auth");
+          if (REQUEST.test(name)) found.add(Signal.ReadsBody);
+          if (/^(req|request|ctx|c|context|event\.locals|locals|res\.locals)\.(user|session|auth|userId)$/.test(name)) found.add(Signal.Auth);
           return;
         }
 
         case "BinaryExpression": {
           // `header !== process.env.CRON_SECRET` is a real, if simple, check.
           const text = module.text.slice(n.start ?? 0, n.end ?? 0);
-          if (/^[!=]==?$/.test(n.operator) && /(process\.env|\benv)\.\w*(SECRET|KEY|TOKEN|PASSWORD)/.test(text)) found.add("auth");
-          if (/^typeof (body|data|input|\w+)\b/.test(text) && /["'](string|number|object|boolean)["']/.test(text)) found.add("validates");
+          if (/^[!=]==?$/.test(n.operator) && /(process\.env|\benv)\.\w*(SECRET|KEY|TOKEN|PASSWORD)/.test(text)) found.add(Signal.Auth);
+          if (/^typeof (body|data|input|\w+)\b/.test(text) && /["'](string|number|object|boolean)["']/.test(text)) found.add(Signal.Validates);
           return;
         }
 
         case "NumericLiteral":
-          if ((n.value === 401 || n.value === 403) && parents.length) found.add("rejects");
+          if ((REFUSAL_CODES.has(n.value)) && parents.length) found.add(Signal.Rejects);
           return;
 
         case "JSXOpeningElement": {
           const name = n.name.type === "JSXIdentifier" ? n.name.name : "";
           if (/^[A-Z]/.test(name)) {
-            if (JSX_AUTH.test(name)) found.add("auth");
+            if (JSX_AUTH.test(name)) found.add(Signal.Auth);
             follow(name);
           }
           return;
@@ -187,45 +193,11 @@ export function collect(project: Project, m: Module, root: Node, opts: Options =
 
   const start = unwrap(root);
   if (opts.names && start.type === "MemberExpression") visitName(chain(start).split(".").pop() ?? "");
-  read(start, m, 3);
+  read(start, m, FOLLOW_DEPTH);
   if (start.type === "Identifier" || start.type === "MemberExpression") {
     const target = project.lookup(m, chain(start));
-    if (target) read(target.node, target.module, 3);
+    if (target) read(target.node, target.module, FOLLOW_DEPTH);
   }
-  if (db.other > 0) found.add("dbUnguarded");
+  if (db.other > 0) found.add(Signal.DbUnguarded);
   return found;
-}
-
-export interface SqlHit {
-  line: number;
-}
-
-/** Text glued into a SQL statement. Tagged templates (sql`...`) are safe and skipped. */
-export function gluedSql(m: Module): SqlHit[] {
-  const hits: SqlHit[] = [];
-  const SQL = /^\s*(select\b[\s\S]*\bfrom\b|insert\s+into\b|update\s+\S+\s+set\b|delete\s+from\b)/i;
-  const harmless = (e: Node, before: string) => {
-    const name = chain(e);
-    const def = e.type === "Identifier" ? m.defs.get(e.name) : undefined;
-    // Fixed values, and helpers that take nothing in, cannot carry what a visitor typed.
-    if (def && (/Literal$/.test(def.type) ? def.type !== "TemplateLiteral" || def.expressions.length === 0 : def.type === "CallExpression" && def.arguments.length === 0 && !/req|param|input|body/i.test(chain(def)))) return true;
-    return /\$$/.test(before) || /^[A-Z][A-Z0-9_]*$/.test(name) || /(placeholders?|columns?|fields|table\w*|schema|where\w*|clauses?|orderBy|conditions?)$|\.join$|escape/i.test(name) || e.type === "NumericLiteral";
-  };
-  walk(m.ast, (n, parents) => {
-    const parent = parents[parents.length - 1];
-    if (n.type === "TemplateLiteral" && n.expressions.length && parent?.type !== "TaggedTemplateExpression") {
-      const full = n.quasis.map((q) => q.value.raw).join("x");
-      if (SQL.test(full) && n.expressions.some((e, i) => !harmless(e as Node, n.quasis[i]!.value.raw))) hits.push({ line: lineOf(n) });
-    } else if (n.type === "BinaryExpression" && n.operator === "+" && parent?.type !== "BinaryExpression") {
-      let left: Node = n;
-      const parts: Node[] = [];
-      while (left.type === "BinaryExpression") {
-        parts.unshift(left.right);
-        left = left.left as Node;
-      }
-      const literals = [left, ...parts].map((p) => (p.type === "StringLiteral" ? p.value : "x")).join("");
-      if (left.type === "StringLiteral" && SQL.test(literals) && parts.some((p) => p.type !== "StringLiteral" && !harmless(p, ""))) hits.push({ line: lineOf(n) });
-    }
-  });
-  return hits;
 }

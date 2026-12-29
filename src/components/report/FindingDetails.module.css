@@ -1,0 +1,39 @@
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-6);
+  padding: var(--space-5);
+}
+.what {
+  max-width: 46rem;
+  font-size: var(--text-large);
+  text-wrap: pretty;
+}
+.heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.steps ol {
+  display: grid;
+  gap: var(--space-3);
+  padding-left: 1.4rem;
+  list-style: decimal;
+}
+.steps li::marker {
+  color: var(--soft);
+  font-weight: 700;
+}
+@media (min-width: 60rem) {
+  .details {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  .what {
+    grid-column: 1 / -1;
+  }
+  .prompt {
+    grid-column: 2;
+    grid-row: 2 / 4;
+  }
+}

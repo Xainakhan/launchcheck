@@ -2,12 +2,14 @@ import "server-only";
 
 const read = (name: string) => process.env[name]?.trim() || undefined;
 
+const MIN_SECRET_LENGTH = 32;
+
 /** Sign-in needs all three. Until they are set, the site shows only the example report. */
 export function authConfig() {
   const clientId = read("GITHUB_CLIENT_ID");
   const clientSecret = read("GITHUB_CLIENT_SECRET");
   const secret = read("SESSION_SECRET");
-  return clientId && clientSecret && secret && secret.length >= 32 ? { clientId, clientSecret, secret } : null;
+  return clientId && clientSecret && secret && secret.length >= MIN_SECRET_LENGTH ? { clientId, clientSecret, secret } : null;
 }
 
 export const appUrl = (requestOrigin: string) => read("APP_URL")?.replace(/\/$/, "") ?? requestOrigin;

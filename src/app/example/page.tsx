@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { ReportView } from "@/components/ReportView";
-import { shop } from "@/samples";
-import { scan } from "@/scanner";
+import { ReportView } from "@/components/report/ReportView";
+import { EXAMPLE_NAME, exampleReport } from "@/samples/example-report";
 
 export const metadata: Metadata = { title: "Example report | Launchcheck" };
 
 export default function Example() {
-  return <ReportView report={scan(new Map(Object.entries(shop.files)))} name="An example shop" />;
+  return <ReportView report={exampleReport} name={EXAMPLE_NAME} />;
 }

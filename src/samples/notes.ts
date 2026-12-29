@@ -1,4 +1,5 @@
 import { fake } from "./keys";
+import { RuleId } from "@/scanner/types";
 import type { Sample } from "./types";
 
 /** Next.js with Supabase, server actions and middleware, in a src folder. */
@@ -94,17 +95,17 @@ Deno.serve(async (req) => {
 `,
   },
   planted: [
-    ["live-key", ".env"],
-    ["page-open", "src/app/settings/page.tsx"],
-    ["write-open", "src/app/actions.ts"],
-    ["input-unchecked", "src/app/actions.ts"],
-    ["limit-public", "src/app/actions.ts"],
-    ["limit-cost", "src/app/api/summarize/route.ts"],
-    ["rls-off", "supabase/migrations/0001_init.sql"],
-    ["policy-open", "supabase/migrations/0001_init.sql"],
-    ["rls-off", "supabase/migrations/0002_tags.sql"],
-    ["write-open", "supabase/functions/send-invite/index.ts"],
-    ["input-unchecked", "supabase/functions/send-invite/index.ts"],
-    ["limit-public", "supabase/functions/send-invite/index.ts"],
+    [RuleId.LiveKey, ".env"],
+    [RuleId.PageOpen, "src/app/settings/page.tsx"],
+    [RuleId.WriteOpen, "src/app/actions.ts"],
+    [RuleId.InputUnchecked, "src/app/actions.ts"],
+    [RuleId.LimitPublic, "src/app/actions.ts"],
+    [RuleId.LimitCost, "src/app/api/summarize/route.ts"],
+    [RuleId.RlsOff, "supabase/migrations/0001_init.sql"],
+    [RuleId.PolicyOpen, "supabase/migrations/0001_init.sql"],
+    [RuleId.RlsOff, "supabase/migrations/0002_tags.sql"],
+    [RuleId.WriteOpen, "supabase/functions/send-invite/index.ts"],
+    [RuleId.InputUnchecked, "supabase/functions/send-invite/index.ts"],
+    [RuleId.LimitPublic, "supabase/functions/send-invite/index.ts"],
   ],
 };

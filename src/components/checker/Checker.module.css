@@ -1,0 +1,15 @@
+.stage:focus {
+  outline: none;
+}
+.toolbar,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.toolbar {
+  margin-bottom: var(--space-6);
+}
+.actions {
+  margin-top: var(--space-6);
+}

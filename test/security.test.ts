@@ -4,7 +4,8 @@ import { expect, test, vi } from "vitest";
 import { mergePrompt } from "@/lib/explain";
 import { RULES, secondsToWait } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/same-origin";
-import { seal, unseal } from "@/lib/seal";
+import { seal, SealPurpose, unseal } from "@/lib/seal";
+import { MINUTE_MS } from "@/lib/time";
 import { LIMITS, TooLarge, unpack } from "@/lib/unpack";
 import { samples, shop } from "@/samples";
 import { fake } from "@/samples/keys";
@@ -22,14 +23,14 @@ async function archive(entries: { name: string; body?: string; type?: "file" | "
 
 test("cookies cannot be read, changed or reused for something else", () => {
   const secret = "s".repeat(32);
-  const sealed = seal({ token: "gho_abc" }, secret, "session");
+  const sealed = seal({ token: "gho_abc" }, secret, SealPurpose.Session);
   expect(sealed).not.toContain("gho_abc");
-  expect(unseal(sealed, secret, "session")).toEqual({ token: "gho_abc" });
-  expect(unseal(sealed, secret, "login")).toBeNull();
-  expect(unseal(sealed, "t".repeat(32), "session")).toBeNull();
+  expect(unseal(sealed, secret, SealPurpose.Session)).toEqual({ token: "gho_abc" });
+  expect(unseal(sealed, secret, SealPurpose.Login)).toBeNull();
+  expect(unseal(sealed, "t".repeat(32), SealPurpose.Session)).toBeNull();
   const flipped = Buffer.from(sealed, "base64url");
   flipped[flipped.length - 1]! ^= 1;
-  expect(unseal(flipped.toString("base64url"), secret, "session")).toBeNull();
+  expect(unseal(flipped.toString("base64url"), secret, SealPurpose.Session)).toBeNull();
 });
 
 test("unpacking keeps only readable code files", async () => {
@@ -68,7 +69,7 @@ test("the limit applies per person and then ends", async () => {
   for (let i = 0; i < RULES.scan.max; i++) expect(await secondsToWait(RULES.scan, "ann")).toBe(0);
   expect(await secondsToWait(RULES.scan, "ann")).toBeGreaterThan(0);
   expect(await secondsToWait(RULES.scan, "bob")).toBe(0);
-  vi.advanceTimersByTime(RULES.scan.minutes * 60_000 + 1);
+  vi.advanceTimersByTime(RULES.scan.minutes * MINUTE_MS + 1);
   expect(await secondsToWait(RULES.scan, "ann")).toBe(0);
   vi.useRealTimers();
 });
