@@ -63,7 +63,7 @@ export function RepoPicker({ repos, wanted, usesAi, shareUrl, sharePrivateCode, 
   const { title, lead, found } = introFor(repos, !!shareUrl, wanted);
   return (
     <>
-      <Cover overlapped title={title} lead={lead}>
+      <Cover title={title} lead={lead}>
         {found && (
           <div className={styles.share}>
             <Button onClick={() => onPick(found.fullName)}>Start the check</Button>

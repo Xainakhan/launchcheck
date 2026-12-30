@@ -19,7 +19,7 @@ export function ScanProgress({ repo, step, onCancel }: { repo: string; step: Sca
   const current = STEPS.findIndex((s) => s.step === step);
   return (
     <>
-      <Cover overlapped subject={repo} title="Checking your app" />
+      <Cover subject={repo} title="Checking your app" />
       <Sheet>
         <ol className={styles.steps} aria-live="polite">
           {STEPS.map(({ step, label }, i) => (

@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   title: "Launchcheck: is your AI-built app ready to go online?",
   description: "Finds exposed keys, open pages and unchecked input in your GitHub repo, and gives you the prompt to fix each one.",
 };
-/** The same value as --cover in globals.css, so the browser bar continues the header. */
-export const viewport: Viewport = { themeColor: "#000000" };
+/** The same value as --surface in globals.css, so the browser bar continues the page. */
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const session = await getSession();

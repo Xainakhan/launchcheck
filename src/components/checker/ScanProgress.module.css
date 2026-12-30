@@ -1,5 +1,6 @@
 .steps {
   margin-bottom: var(--space-5);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);

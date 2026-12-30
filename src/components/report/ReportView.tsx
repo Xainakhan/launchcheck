@@ -21,7 +21,7 @@ export function ReportView({ report, name, source, toolbar }: Props) {
   const { title, text } = headline(report);
   return (
     <article>
-      <Cover overlapped subject={name} title={title} lead={text} before={toolbar} />
+      <Cover subject={name} title={title} lead={text} before={toolbar} />
       <Sheet>
         <CheckTiles report={report} />
         {report.findings.length > 0 && <FindingList findings={report.findings} source={source} />}

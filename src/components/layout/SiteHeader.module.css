@@ -1,9 +1,5 @@
 .header {
-  --button-line: var(--cover-line);
-  --focus: var(--on-cover);
-  border-bottom: 1px solid var(--cover-line);
-  background: var(--cover);
-  color: var(--on-cover);
+  border-bottom: 1px solid var(--line);
 }
 .bar {
   display: flex;
@@ -32,7 +28,7 @@
   stroke-linejoin: round;
 }
 .lines {
-  stroke: var(--on-cover-soft);
+  stroke: var(--soft);
   opacity: 0.55;
 }
 .tick {
@@ -44,6 +40,6 @@
   gap: var(--space-3);
 }
 .login {
-  color: var(--on-cover-soft);
+  color: var(--soft);
   overflow-wrap: anywhere;
 }

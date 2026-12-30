@@ -1,5 +1,3 @@
 .sheet {
-  position: relative;
-  margin-top: calc(-1 * var(--space-8));
   padding-bottom: var(--space-8);
 }

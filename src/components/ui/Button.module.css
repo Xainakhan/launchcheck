@@ -16,7 +16,7 @@
   background: color-mix(in oklab, var(--accent), var(--black) 18%);
 }
 .quiet {
-  border-color: var(--button-line, var(--line-strong));
+  border-color: var(--line-strong);
   background: transparent;
   color: inherit;
 }

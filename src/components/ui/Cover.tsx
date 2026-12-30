@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Container } from "./Container";
 import styles from "./Cover.module.css";
-import { cx } from "./cx";
 
 interface Props {
   title: string;
@@ -10,16 +9,14 @@ interface Props {
   subject?: string;
   /** Read out as soon as it appears. For errors. */
   urgent?: boolean;
-  /** Leaves room below for a sheet that overlaps the cover. */
-  overlapped?: boolean;
   before?: ReactNode;
   children?: ReactNode;
 }
 
-/** The dark band at the top of every page, like the cover of a printed report. */
-export function Cover({ title, lead, subject, urgent = false, overlapped = false, before, children }: Props) {
+/** The title and first words of every page, like the cover of a printed report. */
+export function Cover({ title, lead, subject, urgent = false, before, children }: Props) {
   return (
-    <header className={cx(styles.cover, overlapped && styles.overlapped)}>
+    <header className={styles.cover}>
       <Container>
         {before}
         {subject && <p className={styles.subject}>{subject}</p>}

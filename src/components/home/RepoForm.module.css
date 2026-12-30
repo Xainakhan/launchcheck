@@ -2,9 +2,9 @@
   max-width: 44rem;
   margin-top: var(--space-6);
   padding: var(--space-5);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
+  box-shadow: var(--shadow);
 }
 .label {
   display: block;
@@ -22,7 +22,7 @@
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  background: var(--ground);
+  background: var(--surface);
 }
 .input::placeholder {
   color: var(--soft);
