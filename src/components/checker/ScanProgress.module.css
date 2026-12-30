@@ -24,8 +24,8 @@
   border-radius: 50%;
 }
 .steps .past::before {
-  border-color: var(--green);
-  background: var(--green);
+  border-color: var(--ink);
+  background: var(--ink);
 }
 .steps .now {
   color: var(--ink);

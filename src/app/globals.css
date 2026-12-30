@@ -2,30 +2,27 @@
 :root {
   color-scheme: light dark;
 
-  --navy: #1b2a4a;
-  --navy-deep: light-dark(#1b2a4a, #131f38);
-  --navy-line: #3a4c73;
-  --on-navy: #ffffff;
-  --on-navy-soft: #c3d3ee;
-  --sky: #93c5fd;
+  /* The palette is black, white and one accent. The greys are steps between black and white. */
+  --black: #000000;
+  --white: #ffffff;
+  --accent: #d9380b;
+  --on-accent: var(--white);
 
-  --ground: light-dark(#f4f7fc, #0b1220);
-  --surface: light-dark(#ffffff, #121c30);
-  --stripe: light-dark(#f8f9fa, #162238);
-  --tint: light-dark(#eff6ff, #172a4a);
-  --ink: light-dark(#1e293b, #e6ecf7);
-  --soft: light-dark(#526079, #a4b2cb);
-  --line: light-dark(#e2e8f0, #26344f);
-  --line-strong: light-dark(#8592a8, #64748f);
-  --accent: light-dark(#2563eb, #7db0ff);
-  --on-accent: light-dark(#ffffff, #0b1220);
+  --cover: var(--black);
+  --cover-line: #3d3d3d;
+  --on-cover: var(--white);
+  --on-cover-soft: #c4c4c4;
+
+  --ground: light-dark(#f5f5f5, #181818);
+  --surface: light-dark(var(--white), #1f1f1f);
+  --stripe: light-dark(#fafafa, #272727);
+  --tint: light-dark(#eeeeee, #313131);
+  --ink: light-dark(var(--black), var(--white));
+  --on-ink: light-dark(var(--white), var(--black));
+  --soft: light-dark(#595959, #b3b3b3);
+  --line: light-dark(#e0e0e0, #3d3d3d);
+  --line-strong: #858585;
   --focus: var(--accent);
-
-  --red: #dc2626;
-  --orange: #c2410c;
-  --amber: #a16207;
-  --green: #15803d;
-  --slate: #526079;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -40,7 +37,7 @@
   --radius: 8px;
   --page: 68rem;
   --measure: 38rem;
-  --shadow: 0 1px 2px rgb(15 23 42 / 0.08), 0 12px 32px -12px rgb(15 23 42 / 0.28);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 12px 32px -12px rgb(0 0 0 / 0.28);
 
   --text-small: 0.875rem;
   --text-body: 1rem;
@@ -50,21 +47,21 @@
   --mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
 }
 
-/* One place that says what each tone looks like. Components read --tone. */
-[data-tone="red"] {
-  --tone: var(--red);
+/* One place that says what each tone looks like. Urgency goes from filled, to outlined in the accent, to plain. */
+[data-tone="filled"] {
+  --tone-fill: var(--accent);
+  --tone-ink: var(--on-accent);
+  --tone-edge: var(--accent);
 }
-[data-tone="orange"] {
-  --tone: var(--orange);
+[data-tone="outlined"] {
+  --tone-fill: var(--surface);
+  --tone-ink: var(--ink);
+  --tone-edge: var(--accent);
 }
-[data-tone="amber"] {
-  --tone: var(--amber);
-}
-[data-tone="green"] {
-  --tone: var(--green);
-}
-[data-tone="slate"] {
-  --tone: var(--slate);
+[data-tone="plain"] {
+  --tone-fill: var(--surface);
+  --tone-ink: var(--ink);
+  --tone-edge: var(--line-strong);
 }
 
 * {
@@ -97,7 +94,9 @@ h3 {
   text-wrap: balance;
 }
 a {
-  color: var(--accent);
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
 }
 button,

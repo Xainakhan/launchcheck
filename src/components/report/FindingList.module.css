@@ -8,11 +8,13 @@
   letter-spacing: -0.015em;
 }
 .list {
-  border-top: 3px solid var(--navy);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--surface);
+  overflow: clip;
 }
-.row {
-  border-bottom: 1px solid var(--line);
+.row + .row {
+  border-top: 1px solid var(--line);
 }
 .summary {
   display: grid;

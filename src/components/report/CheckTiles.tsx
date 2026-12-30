@@ -13,7 +13,7 @@ function Tile({ check, report, compact }: { check: CheckResult; report: Report; 
   const minor = findings.length > 0 && findings.every((f) => f.severity === Severity.Medium);
   const { label, tone } = STATUS_LOOK[check.status];
   return (
-    <li className={styles.tile} data-tone={minor ? Tone.Amber : tone}>
+    <li className={styles.tile} data-tone={minor ? Tone.Outlined : tone}>
       <div className={styles.score}>
         <strong className={styles.name}>{CHECK_NAMES[check.id]}</strong>
         <span className={styles.count} aria-hidden="true">
@@ -26,7 +26,7 @@ function Tile({ check, report, compact }: { check: CheckResult; report: Report; 
   );
 }
 
-/** One coloured tile for each check, with the number of places to look at. */
+/** One tile for each check, with the number of places to look at. */
 export function CheckTiles({ report, compact = false }: { report: Report; compact?: boolean }) {
   return (
     <ul className={cx(styles.tiles, compact && styles.compact)}>

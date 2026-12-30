@@ -17,7 +17,7 @@ function RepoRow({ repo: { fullName, isPrivate, language, pushedAt }, onPick }: 
     <li>
       <button type="button" className={styles.repo} onClick={() => onPick(fullName)}>
         <span className={styles.name}>
-          {fullName} {isPrivate && <Badge tone={Tone.Slate}>Private</Badge>}
+          {fullName} {isPrivate && <Badge tone={Tone.Plain}>Private</Badge>}
         </span>
         <span className={styles.about}>{[language, pushedAt && `changed ${timeAgo(pushedAt)}`].filter(Boolean).join(", ")}</span>
         <span className={styles.go}>Check</span>

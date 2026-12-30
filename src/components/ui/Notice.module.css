@@ -2,6 +2,7 @@
   max-width: var(--measure);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius);
-  background: #fef3c7;
-  color: #713f12;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
 }

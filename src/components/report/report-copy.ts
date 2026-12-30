@@ -13,15 +13,15 @@ export const CHECK_NAMES: Record<CheckId, string> = {
 };
 
 export const STATUS_LOOK: Record<CheckStatus, Look> = {
-  [CheckStatus.Problems]: { label: "Needs work", tone: Tone.Red },
-  [CheckStatus.Clear]: { label: "Nothing found", tone: Tone.Green },
-  [CheckStatus.Unknown]: { label: "Not checked", tone: Tone.Slate },
+  [CheckStatus.Problems]: { label: "Needs work", tone: Tone.Filled },
+  [CheckStatus.Clear]: { label: "Nothing found", tone: Tone.Plain },
+  [CheckStatus.Unknown]: { label: "Not checked", tone: Tone.Plain },
 };
 
 export const SEVERITY_LOOK: Record<Severity, Look> = {
-  [Severity.Critical]: { label: "Fix now", tone: Tone.Red },
-  [Severity.High]: { label: "Fix before launch", tone: Tone.Orange },
-  [Severity.Medium]: { label: "Worth fixing", tone: Tone.Amber },
+  [Severity.Critical]: { label: "Fix now", tone: Tone.Filled },
+  [Severity.High]: { label: "Fix before launch", tone: Tone.Outlined },
+  [Severity.Medium]: { label: "Worth fixing", tone: Tone.Plain },
 };
 
 const problems = (n: number) => (n === 1 ? "1 problem" : `${n} problems`);

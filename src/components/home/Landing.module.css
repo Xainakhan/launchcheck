@@ -10,7 +10,7 @@
 }
 .example {
   padding-block: var(--space-2);
-  color: var(--sky);
+  color: var(--on-cover);
   font-weight: 600;
 }
 .sections {
@@ -26,14 +26,18 @@
   letter-spacing: -0.015em;
 }
 .table {
-  border-top: 3px solid var(--navy);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--surface);
+  overflow: clip;
 }
 .row {
   display: grid;
   gap: var(--space-1) var(--space-6);
   padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--line);
+}
+.row + .row {
+  border-top: 1px solid var(--line);
 }
 .row:nth-child(even) {
   background: var(--stripe);
@@ -62,8 +66,8 @@
   height: 2.25rem;
   margin-bottom: var(--space-3);
   border-radius: var(--radius-small);
-  background: var(--navy);
-  color: var(--on-navy);
+  background: var(--ink);
+  color: var(--on-ink);
   font-weight: 750;
 }
 .steps h3 {

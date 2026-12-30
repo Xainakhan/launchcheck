@@ -1,9 +1,9 @@
 .header {
-  --button-line: var(--navy-line);
-  --focus: var(--sky);
-  border-bottom: 1px solid var(--navy-line);
-  background: var(--navy-deep);
-  color: var(--on-navy);
+  --button-line: var(--cover-line);
+  --focus: var(--on-cover);
+  border-bottom: 1px solid var(--cover-line);
+  background: var(--cover);
+  color: var(--on-cover);
 }
 .bar {
   display: flex;
@@ -32,11 +32,11 @@
   stroke-linejoin: round;
 }
 .lines {
-  stroke: var(--on-navy-soft);
+  stroke: var(--on-cover-soft);
   opacity: 0.55;
 }
 .tick {
-  stroke: var(--sky);
+  stroke: var(--accent);
 }
 .account {
   display: flex;
@@ -44,6 +44,6 @@
   gap: var(--space-3);
 }
 .login {
-  color: var(--on-navy-soft);
+  color: var(--on-cover-soft);
   overflow-wrap: anywhere;
 }

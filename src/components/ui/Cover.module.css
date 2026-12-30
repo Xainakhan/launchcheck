@@ -1,12 +1,9 @@
 .cover {
-  --button-fill: var(--on-navy);
-  --button-ink: var(--navy);
-  --button-hover: var(--sky);
-  --button-line: var(--sky);
-  --focus: var(--sky);
+  --button-line: var(--on-cover-soft);
+  --focus: var(--on-cover);
   padding-block: clamp(var(--space-5), 5vw, var(--space-7)) var(--space-7);
-  background: var(--navy-deep);
-  color: var(--on-navy);
+  background: var(--cover);
+  color: var(--on-cover);
 }
 .overlapped {
   padding-bottom: calc(var(--space-8) + var(--space-6));
@@ -17,7 +14,7 @@
 }
 .subject {
   margin-bottom: var(--space-2);
-  color: var(--sky);
+  color: var(--on-cover-soft);
   font-size: var(--text-large);
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -32,7 +29,7 @@
 .lead {
   max-width: var(--measure);
   margin-top: var(--space-4);
-  color: var(--on-navy-soft);
+  color: var(--on-cover-soft);
   font-size: var(--text-large);
   text-wrap: pretty;
 }

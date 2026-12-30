@@ -9,11 +9,11 @@
   text-decoration: none;
 }
 .primary {
-  background: var(--button-fill, var(--accent));
-  color: var(--button-ink, var(--on-accent));
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .primary:hover {
-  background: color-mix(in oklab, var(--button-fill, var(--accent)), var(--button-hover, var(--ink)) 18%);
+  background: color-mix(in oklab, var(--accent), var(--black) 18%);
 }
 .quiet {
   border-color: var(--button-line, var(--line-strong));

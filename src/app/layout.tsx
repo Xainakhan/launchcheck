@@ -9,13 +9,8 @@ export const metadata: Metadata = {
   title: "Launchcheck: is your AI-built app ready to go online?",
   description: "Finds exposed keys, open pages and unchecked input in your GitHub repo, and gives you the prompt to fix each one.",
 };
-/** The same values as --navy-deep in globals.css, so the browser bar continues the header. */
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1b2a4a" },
-    { media: "(prefers-color-scheme: dark)", color: "#131f38" },
-  ],
-};
+/** The same value as --cover in globals.css, so the browser bar continues the header. */
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const session = await getSession();

@@ -5,6 +5,7 @@
 .tile {
   display: flex;
   flex-direction: column;
+  border: 1px solid var(--tone-edge);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -15,8 +16,8 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   padding: var(--space-4) var(--space-5);
-  background: var(--tone);
-  color: #ffffff;
+  background: var(--tone-fill);
+  color: var(--tone-ink);
 }
 .name {
   font-size: var(--text-large);
@@ -32,6 +33,7 @@
 }
 .note {
   padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--line);
   color: var(--soft);
   font-size: var(--text-small);
 }
