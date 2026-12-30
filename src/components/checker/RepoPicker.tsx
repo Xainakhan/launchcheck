@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
-import { ButtonLink, ButtonVariant } from "@/components/ui/Button";
+import { Button, ButtonLink, ButtonVariant } from "@/components/ui/Button";
 import { Cover } from "@/components/ui/Cover";
 import { FinePrint } from "@/components/ui/FinePrint";
 import { Sheet } from "@/components/ui/Sheet";
@@ -26,8 +26,28 @@ function RepoRow({ repo: { fullName, isPrivate, language, pushedAt }, onPick }: 
   );
 }
 
+interface Intro {
+  title: string;
+  lead: string;
+  /** The repo that is ready to check. */
+  found?: RepoSummary;
+}
+
+/** Goes straight to the repo someone asked for, or says why it is missing. */
+function introFor(repos: RepoSummary[], canShare: boolean, wanted?: string): Intro {
+  const found = wanted && repos.find((r) => r.fullName.toLowerCase() === wanted.toLowerCase());
+  if (found) return { title: `Ready to check ${found.fullName}`, lead: "Press the button to start, or pick another app from the list.", found };
+  if (wanted) {
+    const reason = canShare ? "If it is private, choose it on GitHub first." : "This site can check public repos only, so make sure it is not private.";
+    return { title: `We can't see ${wanted}`, lead: `${reason} If it belongs to someone else, they need to let you make changes to it.` };
+  }
+  const listed = canShare ? "These are your public repos and the private ones you chose to share" : "These are your public repos";
+  return { title: "Which app should we check?", lead: `${listed}, with the newest changes first.` };
+}
+
 interface Props {
   repos: RepoSummary[];
+  wanted?: string;
   usesAi: boolean;
   shareUrl?: string;
   sharePrivateCode: boolean;
@@ -35,17 +55,20 @@ interface Props {
   onPick: (repo: string) => void;
 }
 
-export function RepoPicker({ repos, usesAi, shareUrl, sharePrivateCode, onSharePrivateCode, onPick }: Props) {
+export function RepoPicker({ repos, wanted, usesAi, shareUrl, sharePrivateCode, onSharePrivateCode, onPick }: Props) {
   const [filter, setFilter] = useState("");
   const query = filter.trim().toLowerCase();
   const shown = repos.filter((r) => r.fullName.toLowerCase().includes(query));
   const asksToShare = usesAi && repos.some((r) => r.isPrivate);
-  const lead = shareUrl
-    ? "These are your public repos and the private ones you chose to share, with the newest changes first."
-    : "These are your public repos, with the newest changes first.";
+  const { title, lead, found } = introFor(repos, !!shareUrl, wanted);
   return (
     <>
-      <Cover overlapped title="Which app should we check?" lead={lead}>
+      <Cover overlapped title={title} lead={lead}>
+        {found && (
+          <div className={styles.share}>
+            <Button onClick={() => onPick(found.fullName)}>Start the check</Button>
+          </div>
+        )}
         {shareUrl && (
           <div className={styles.share}>
             <ButtonLink href={shareUrl} variant={ButtonVariant.Quiet}>

@@ -1,5 +1,5 @@
 /**
- * Made-up keys for tests and the example report. They are put together at run
+ * Made-up keys for tests. They are put together at run
  * time so that GitHub and other scanners do not mistake them for real ones.
  */
 const filler = "q7Zr2Lm9Xc4Vb8Nk1Tp6Wd3Hs5Jf0GyRuEaQoIi";

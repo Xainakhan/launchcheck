@@ -1,17 +1,8 @@
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4) var(--space-5);
-  margin-top: var(--space-6);
-}
 .message {
   margin-bottom: var(--space-5);
 }
-.example {
-  padding-block: var(--space-2);
-  color: var(--on-cover);
-  font-weight: 600;
+.alternative {
+  margin-top: var(--space-5);
 }
 .sections {
   padding-block: var(--space-8);

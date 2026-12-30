@@ -1,6 +1,6 @@
 # Launchcheck
 
-Checks whether an app built with AI tools is ready to go online. You sign in with GitHub and pick one of your public repos, or a private one that you chose to share. The report lists exposed keys, pages and routes that open without logging in, unchecked input and missing rate limits. Each problem comes with a plain explanation and a prompt to paste into an AI coding tool.
+Checks whether an app built with AI tools is ready to go online. You paste the link to your GitHub repo and sign in with GitHub. It reads public repos, and private ones that you chose to share. The report lists exposed keys, pages and routes that open without logging in, unchecked input and missing rate limits. Each problem comes with a plain explanation and a prompt to paste into an AI coding tool.
 
 ## Run it on your computer
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The example report at `/example` works straight away. To check your own repos:
+Open http://localhost:3000. To check your own repos:
 
 1. Create a GitHub App at https://github.com/settings/apps/new with these settings:
    - Homepage URL: `http://localhost:3000`
@@ -51,7 +51,7 @@ It reads code without running it. It can miss problems and raise false alarms. I
 
 ## Tests
 
-`npm test` runs the scanner on five sample apps in `src/samples` and on the short cases in `test/styles.test.ts`. The problems in them were planted on purpose, and the tests fail if one is missed or if anything extra is reported. Add a new case whenever the scanner gets something wrong.
+`npm test` runs the scanner on five sample apps in `test/samples` and on the short cases in `test/styles.test.ts`. The problems in them were planted on purpose, and the tests fail if one is missed or if anything extra is reported. Add a new case whenever the scanner gets something wrong.
 
 ## How it protects people
 

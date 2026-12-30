@@ -2,7 +2,7 @@ import { fake } from "./keys";
 import { RuleId } from "@/scanner/types";
 import type { Sample } from "./types";
 
-/** A small Next.js shop with problems planted next to safe versions of the same thing. Also shown as the example report. */
+/** A small Next.js shop with problems planted next to safe versions of the same thing. */
 export const shop: Sample = {
   name: "Next.js shop",
   files: {

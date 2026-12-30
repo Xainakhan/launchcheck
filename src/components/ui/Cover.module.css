@@ -8,10 +8,6 @@
 .overlapped {
   padding-bottom: calc(var(--space-8) + var(--space-6));
 }
-.split {
-  display: grid;
-  gap: var(--space-7);
-}
 .subject {
   margin-bottom: var(--space-2);
   color: var(--on-cover-soft);
@@ -32,11 +28,4 @@
   color: var(--on-cover-soft);
   font-size: var(--text-large);
   text-wrap: pretty;
-}
-@media (min-width: 60rem) {
-  .split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
-    align-items: center;
-    gap: var(--space-8);
-  }
 }

@@ -7,6 +7,7 @@ import { downloadRepo } from "@/lib/github-archive";
 import { findOwnRepo } from "@/lib/github-repos";
 import { HttpStatus } from "@/lib/http";
 import { RULES, secondsToWait } from "@/lib/rate-limit";
+import { isRepoName } from "@/lib/repo-name";
 import { isSameOrigin } from "@/lib/same-origin";
 import { ScanEventType, ScanStep, type ScanEvent } from "@/lib/scan-events";
 import { getSession } from "@/lib/session";
@@ -17,9 +18,7 @@ import { scan } from "@/scanner";
 export const maxDuration = 180;
 
 const MAX_BODY_BYTES = 1_000;
-const MAX_REPO_LENGTH = 140;
-const REPO_NAME = /^[A-Za-z0-9-]{1,39}\/(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/;
-const Body = z.object({ repo: z.string().max(MAX_REPO_LENGTH).regex(REPO_NAME), sharePrivateCode: z.boolean() }).strict();
+const Body = z.object({ repo: z.string().refine(isRepoName), sharePrivateCode: z.boolean() }).strict();
 type Body = z.infer<typeof Body>;
 
 const STREAM_HEADERS = { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" };

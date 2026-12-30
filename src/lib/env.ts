@@ -4,7 +4,7 @@ const read = (name: string) => process.env[name]?.trim() || undefined;
 
 const MIN_SECRET_LENGTH = 32;
 
-/** Sign-in needs all three. Until they are set, the site shows only the example report. */
+/** Sign-in needs all three. Until they are set, nobody can check a repo. */
 export function authConfig() {
   const clientId = read("GITHUB_CLIENT_ID");
   const clientSecret = read("GITHUB_CLIENT_SECRET");

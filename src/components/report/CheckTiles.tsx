@@ -1,4 +1,3 @@
-import { cx } from "@/components/ui/cx";
 import { Tone } from "@/components/ui/tone";
 import { CheckStatus, Severity, type CheckResult, type Report } from "@/scanner/types";
 import styles from "./CheckTiles.module.css";
@@ -7,7 +6,7 @@ import { CHECK_NAMES, STATUS_LOOK } from "./report-copy";
 /** Shown instead of a count when there was nothing to read. */
 const NO_COUNT = "?";
 
-function Tile({ check, report, compact }: { check: CheckResult; report: Report; compact: boolean }) {
+function Tile({ check, report }: { check: CheckResult; report: Report }) {
   const findings = report.findings.filter((f) => f.check === check.id);
   const places = findings.reduce((n, f) => n + f.places.length, 0);
   const minor = findings.length > 0 && findings.every((f) => f.severity === Severity.Medium);
@@ -21,17 +20,17 @@ function Tile({ check, report, compact }: { check: CheckResult; report: Report; 
         </span>
         <span className={styles.status}>{label}</span>
       </div>
-      {!compact && <p className={styles.note}>{check.note}</p>}
+      <p className={styles.note}>{check.note}</p>
     </li>
   );
 }
 
 /** One tile for each check, with the number of places to look at. */
-export function CheckTiles({ report, compact = false }: { report: Report; compact?: boolean }) {
+export function CheckTiles({ report }: { report: Report }) {
   return (
-    <ul className={cx(styles.tiles, compact && styles.compact)}>
+    <ul className={styles.tiles}>
       {report.checks.map((check) => (
-        <Tile key={check.id} check={check} report={report} compact={compact} />
+        <Tile key={check.id} check={check} report={report} />
       ))}
     </ul>
   );

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { appUrl, authConfig } from "@/lib/env";
 import { getViewer } from "@/lib/github-api";
 import { exchangeCode } from "@/lib/github-oauth";
+import { AppPath, withRepo } from "@/lib/paths";
 import { clientIp, RULES, secondsToWait } from "@/lib/rate-limit";
 import { saveSession, takeFlow } from "@/lib/session";
 import { SignInProblem, signInProblemUrl } from "@/lib/sign-in-problem";
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
     const token = await exchangeCode(config, base, query.data.code, flow.verifier);
     const viewer = await getViewer(token);
     await saveSession({ ...viewer, token });
-    return NextResponse.redirect(base);
+    return NextResponse.redirect(flow.repo ? `${base}${withRepo(AppPath.Home, flow.repo)}` : base);
   } catch {
     return failed;
   }

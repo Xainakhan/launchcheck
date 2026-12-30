@@ -12,8 +12,9 @@ const SESSION_SECONDS = 8 * HOUR_SECONDS;
 const FLOW_SECONDS = 10 * MINUTE_SECONDS;
 
 const Session = z.object({ id: z.number(), login: z.string(), token: z.string(), expires: z.number() });
-const Flow = z.object({ state: z.string(), verifier: z.string(), expires: z.number() });
+const Flow = z.object({ state: z.string(), verifier: z.string(), repo: z.string().optional(), expires: z.number() });
 export type Session = z.infer<typeof Session>;
+type Flow = z.infer<typeof Flow>;
 
 const options = (maxAge: number) => ({ httpOnly: true, secure, sameSite: "lax" as const, path: "/", maxAge });
 
@@ -35,7 +36,7 @@ export const saveSession = (s: Omit<Session, "expires">) => save(SESSION, SealPu
 export const getSession = () => load(SESSION, SealPurpose.Session, Session);
 export const clearSession = async () => void (await cookies()).set(SESSION, "", options(0));
 
-export const saveFlow = (f: { state: string; verifier: string }) => save(FLOW, SealPurpose.Login, f, FLOW_SECONDS);
+export const saveFlow = (f: Omit<Flow, "expires">) => save(FLOW, SealPurpose.Login, f, FLOW_SECONDS);
 /** A sign-in attempt can be finished once. */
 export async function takeFlow() {
   const flow = await load(FLOW, SealPurpose.Login, Flow);

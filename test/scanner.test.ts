@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { samples } from "@/samples";
-import { fake } from "@/samples/keys";
+import { samples } from "./samples";
+import { fake } from "./samples/keys";
 import { CheckId, CheckStatus, RuleId, scan, Verdict } from "@/scanner";
 import { score } from "./score";
 

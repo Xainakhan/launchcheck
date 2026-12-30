@@ -10,12 +10,14 @@ import { Stage, useScan } from "./use-scan";
 
 interface Props {
   repos: RepoSummary[];
+  /** The repo someone asked for on the home page, before they signed in. */
+  wanted?: string;
   usesAi: boolean;
   /** Where people choose which private repos we may read. Missing when the site checks public repos only. */
   shareUrl?: string;
 }
 
-export function Checker({ repos, usesAi, shareUrl }: Props) {
+export function Checker({ repos, wanted, usesAi, shareUrl }: Props) {
   const { state, start, reset } = useScan();
   const [sharePrivateCode, setSharePrivateCode] = useState(false);
   const check = (repo: string) => start(repo, sharePrivateCode);
@@ -31,7 +33,15 @@ export function Checker({ repos, usesAi, shareUrl }: Props) {
     switch (state.stage) {
       case Stage.Choose:
         return (
-          <RepoPicker repos={repos} usesAi={usesAi} shareUrl={shareUrl} sharePrivateCode={sharePrivateCode} onSharePrivateCode={setSharePrivateCode} onPick={check} />
+          <RepoPicker
+            repos={repos}
+            wanted={wanted}
+            usesAi={usesAi}
+            shareUrl={shareUrl}
+            sharePrivateCode={sharePrivateCode}
+            onSharePrivateCode={setSharePrivateCode}
+            onPick={check}
+          />
         );
       case Stage.Running:
         return <ScanProgress repo={state.repo} step={state.step} onCancel={reset} />;

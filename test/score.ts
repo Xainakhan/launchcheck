@@ -1,5 +1,5 @@
 import { scan } from "@/scanner";
-import type { Sample } from "@/samples";
+import type { Sample } from "./samples";
 
 export interface Score {
   name: string;
