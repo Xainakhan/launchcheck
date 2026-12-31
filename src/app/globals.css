@@ -24,20 +24,49 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --space-8: 4.5rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
 
-  --radius-small: 4px;
-  --radius: 8px;
-  --page: 68rem;
-  --measure: 38rem;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -16px rgb(0 0 0 / 0.2);
+  --radius-small: 0.25rem;
+  --radius: 0.5rem;
+  --radius-large: 1rem;
+  --page: 80rem;
+  --gutter: var(--space-4);
+  --measure: 42.5rem;
+  --bar: 4rem;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 16px 40px -20px rgb(0 0 0 / 0.25);
 
-  --text-small: 0.875rem;
-  --text-body: 1rem;
-  --text-large: 1.1875rem;
-  --text-heading: 1.625rem;
-  --text-cover: clamp(2.125rem, 5vw, 3.25rem);
-  --mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  /* Text styles. Every piece of text uses one of these, never a loose size and weight. */
+  --sans: "Geist Variable", system-ui, sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, Consolas, monospace;
+  --heading-1: 600 2.25rem / 2.5rem var(--sans);
+  --heading-2: 600 2.25rem / 2.5rem var(--sans);
+  --heading-4: 600 1.875rem / 2.25rem var(--sans);
+  --heading-5: 600 1.5rem / 2rem var(--sans);
+  --heading-6: 600 1.25rem / 1.75rem var(--sans);
+  --lead: 400 1.125rem / 1.75rem var(--sans);
+  --body: 400 1rem / 1.5rem var(--sans);
+  --body-strong: 600 1rem / 1.5rem var(--sans);
+  --caption: 400 0.875rem / 1.25rem var(--sans);
+  --caption-strong: 600 0.875rem / 1.25rem var(--sans);
+  --code: 400 0.875rem / 1.25rem var(--mono);
+
+  /* Movement starts quickly and settles slowly. */
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --quick: 300ms var(--settle);
+  --slow: 700ms var(--settle);
+}
+@media (min-width: 45rem) {
+  :root {
+    --gutter: var(--space-6);
+    --heading-1: 600 3rem / 1 var(--sans);
+    --heading-2: 600 3rem / 1 var(--sans);
+  }
+}
+@media (min-width: 72rem) {
+  :root {
+    --heading-1: 600 3.75rem / 1 var(--sans);
+  }
 }
 
 /* One place that says what each tone looks like. Urgency goes from filled, to outlined in the accent, to plain. */
@@ -60,11 +89,15 @@
 * {
   box-sizing: border-box;
 }
+html {
+  scroll-padding-top: calc(var(--bar) + var(--space-5));
+}
 body {
   margin: 0;
   background: var(--surface);
   color: var(--ink);
-  font: 400 var(--text-body) / 1.55 "Schibsted Grotesk Variable", Arial, sans-serif;
+  font: var(--body);
+  -webkit-font-smoothing: antialiased;
 }
 h1,
 h2,
@@ -84,7 +117,13 @@ ol {
 h1,
 h2,
 h3 {
+  letter-spacing: -0.03em;
   text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
 }
 a {
   color: inherit;
@@ -103,4 +142,24 @@ button {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+  }
 }

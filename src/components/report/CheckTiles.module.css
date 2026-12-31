@@ -6,36 +6,46 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--tone-edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-large);
   background: var(--surface);
-  box-shadow: var(--shadow);
   overflow: clip;
+  animation: rise 700ms var(--settle) 200ms both;
+}
+.tile:nth-child(2) {
+  animation-delay: 300ms;
+}
+.tile:nth-child(3) {
+  animation-delay: 400ms;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-6);
+  }
 }
 .score {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-5);
   background: var(--tone-fill);
   color: var(--tone-ink);
 }
 .name {
-  font-size: var(--text-large);
-  font-weight: 700;
+  font: var(--heading-6);
+  letter-spacing: -0.02em;
 }
 .count {
   grid-row: 1 / 3;
   grid-column: 2;
-  font-size: 3rem;
-  font-weight: 750;
-  line-height: 1;
+  font: var(--heading-1);
   font-variant-numeric: tabular-nums;
 }
 .note {
   padding: var(--space-3) var(--space-5);
   border-top: 1px solid var(--line);
   color: var(--soft);
-  font-size: var(--text-small);
+  font: var(--caption);
 }
 @media (min-width: 45rem) {
   .tiles {

@@ -1,0 +1,107 @@
+.sheet {
+  /* One full round of the drawing. The sweep takes the first 40% of it. */
+  --round: 9s;
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  overflow: clip;
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--space-3);
+}
+.row[data-indent="1"] {
+  padding-left: var(--space-5);
+}
+.row[data-indent="2"] {
+  padding-left: var(--space-7);
+}
+/* When the sweep reaches a row. */
+.row[data-row="1"] {
+  --at: 0.55s;
+}
+.row[data-row="5"] {
+  --at: 1.65s;
+}
+.row[data-row="10"] {
+  --at: 3s;
+}
+.row i {
+  height: 100%;
+  border-radius: var(--radius-small);
+  background: var(--line);
+}
+.row i[data-width="1"] {
+  width: 6%;
+}
+.row i[data-width="2"] {
+  width: 12%;
+}
+.row i[data-width="3"] {
+  width: 20%;
+}
+.row i[data-width="4"] {
+  width: 30%;
+}
+.marked i {
+  background: var(--ink);
+  animation: mark var(--round) var(--at) infinite both;
+}
+/* As tall as the sheet, with its lower edge as the line, so moving it by its own height crosses the sheet once. */
+.sweep {
+  position: absolute;
+  inset: 0;
+  border-bottom: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  opacity: 0;
+  animation: sweep var(--round) linear infinite;
+}
+.busy .sweep {
+  opacity: 1;
+  animation: patrol 1.8s var(--settle) infinite alternate;
+}
+@keyframes sweep {
+  0% {
+    translate: 0 -100%;
+    opacity: 1;
+  }
+  40% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  44%,
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+@keyframes patrol {
+  from {
+    translate: 0 -100%;
+  }
+}
+@keyframes mark {
+  0%,
+  96%,
+  100% {
+    background: var(--line);
+  }
+  3%,
+  46% {
+    background: var(--accent);
+  }
+  50%,
+  90% {
+    background: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marked i,
+  .sheet .sweep {
+    animation: none;
+  }
+}

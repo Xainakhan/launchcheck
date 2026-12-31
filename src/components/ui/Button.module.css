@@ -1,25 +1,51 @@
 .button {
-  display: inline-block;
-  padding: 0.65rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--radius);
-  font-weight: 650;
-  line-height: 1.4;
-  text-align: center;
+  font: var(--body-strong);
   text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    color var(--quick),
+    scale var(--quick);
+}
+.button svg {
+  flex: none;
+  transition: translate var(--quick);
+}
+.button:hover svg[data-arrow] {
+  translate: 0.25rem 0;
+}
+.button:active {
+  scale: 0.98;
 }
 .primary {
   background: var(--accent);
   color: var(--on-accent);
 }
 .primary:hover {
-  background: color-mix(in oklab, var(--accent), var(--black) 18%);
+  background: var(--ink);
 }
 .quiet {
-  border-color: var(--line-strong);
-  background: transparent;
-  color: inherit;
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
 }
 .quiet:hover {
-  background: color-mix(in oklab, transparent, currentColor 10%);
+  border-color: var(--ink);
+}
+/* For use on the accent colour. */
+.inverse {
+  background: var(--surface);
+  color: var(--ink);
+}
+.inverse:hover {
+  background: var(--ink);
+  color: var(--surface);
 }

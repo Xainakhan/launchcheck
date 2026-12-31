@@ -46,11 +46,20 @@ export enum RuleId {
   LimitPublic = "limit-public",
 }
 
+/** A few lines of a file, with every secret hidden. */
+export interface Excerpt {
+  /** Line number of the first line. */
+  from: number;
+  lines: string[];
+}
+
 export interface Place {
   file: string;
   line: number;
   /** What is at this spot, e.g. "POST /api/orders" or "OpenAI key sk-pro••••". Never a full secret. */
   label: string;
+  /** The code around this spot. Left out when a problem is in very many places. */
+  excerpt?: Excerpt;
 }
 
 /** What a rule reports. Wording lives in advice.ts. */

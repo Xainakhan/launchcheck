@@ -92,9 +92,9 @@ test("an empty or missing folder gets a clear message", async () => {
 });
 
 test("wording fits a folder that may not be online, and no key is shown", async () => {
-  put({ ".env": "SESSION_PASSWORD=Zk3vQ9pLw2Xr\n", "a.ts": `const k = "${fake.openai}"` });
+  put({ ".env": `SESSION_PASSWORD=${fake.generic}\n`, "a.ts": `const k = "${fake.openai}"` });
   const text = JSON.stringify(await report());
   expect(text).not.toMatch(/repo is public|saved in the repo|committed to this repo/);
   expect(text).toContain("is not kept out of git");
-  expect(text).not.toContain(fake.openai);
+  for (const secret of [fake.openai, fake.generic]) expect(text).not.toContain(secret);
 });

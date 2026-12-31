@@ -1,0 +1,10 @@
+.section {
+  padding-block: var(--space-8);
+}
+.head {
+  margin-bottom: var(--space-6);
+}
+.title {
+  max-width: var(--measure);
+  font: var(--heading-2);
+}

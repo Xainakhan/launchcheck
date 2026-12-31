@@ -15,3 +15,12 @@ export enum AppParam {
 
 /** Adds the repo someone asked for, so it is still known on the next page. */
 export const withRepo = (path: AppPath, repo: string) => `${path}?${new URLSearchParams({ [AppParam.Repo]: repo })}`;
+
+/** Parts of the home page that links can jump to. */
+export enum HomePart {
+  Start = "start",
+  Checks = "checks",
+  How = "how",
+}
+
+export const toPart = (part: HomePart) => `${AppPath.Home}#${part}`;

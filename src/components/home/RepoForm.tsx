@@ -1,7 +1,8 @@
 "use client";
+import { ArrowRightIcon, GithubLogoIcon } from "@phosphor-icons/react/dist/ssr";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { AppParam, AppPath, withRepo } from "@/lib/paths";
+import { AppParam, AppPath, HomePart, withRepo } from "@/lib/paths";
 import { parseRepoName } from "@/lib/repo-name";
 import styles from "./RepoForm.module.css";
 
@@ -22,11 +23,12 @@ export function RepoForm({ wanted, canSignIn }: { wanted?: string; canSignIn: bo
   }
 
   return (
-    <form className={styles.form} action={AppPath.Home} onSubmit={submit} noValidate>
+    <form id={HomePart.Start} className={styles.form} action={AppPath.Home} onSubmit={submit} noValidate>
       <label className={styles.label} htmlFor={AppParam.Repo}>
         Paste the GitHub link of your app
       </label>
-      <div className={styles.row}>
+      <div className={styles.row} data-problem={problem !== null}>
+        <GithubLogoIcon className={styles.logo} size={24} />
         <input
           className={styles.input}
           id={AppParam.Repo}
@@ -40,7 +42,10 @@ export function RepoForm({ wanted, canSignIn }: { wanted?: string; canSignIn: bo
           aria-describedby={HINT_ID}
           onChange={() => setProblem(null)}
         />
-        <Button type="submit">Check my app</Button>
+        <Button type="submit">
+          Check my app
+          <ArrowRightIcon size={20} data-arrow />
+        </Button>
       </div>
       <p id={HINT_ID} className={problem ? styles.problem : styles.hint} aria-live="polite">
         {problem ?? "Next, you sign in with GitHub, so we know the app is yours."}

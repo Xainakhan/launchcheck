@@ -1,0 +1,63 @@
+.steps {
+  display: grid;
+  gap: var(--space-6);
+}
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-large);
+  background: var(--ink);
+  color: var(--surface);
+  transition:
+    background-color var(--quick),
+    translate var(--quick);
+}
+.step:hover .icon {
+  background: var(--accent);
+  translate: 0 calc(-1 * var(--space-1));
+}
+.name {
+  font: var(--heading-5);
+}
+.number {
+  color: var(--accent);
+}
+@media (min-width: 64rem) {
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .step {
+    display: block;
+  }
+  .name {
+    margin-top: var(--space-5);
+  }
+  /* The line that joins the steps draws itself from left to right. */
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--space-8) / 2);
+    left: calc(var(--space-8) + var(--space-4));
+    right: calc(-1 * var(--space-6) + var(--space-4));
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    transition: transform 900ms var(--settle) 500ms;
+  }
+}
+@media (min-width: 64rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .steps[data-shown="false"] .step::before {
+    transform: scaleX(0);
+  }
+}

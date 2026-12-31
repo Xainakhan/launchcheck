@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/motion/CountUp";
 import { Tone } from "@/components/ui/tone";
 import { CheckStatus, Severity, type CheckResult, type Report } from "@/scanner/types";
 import styles from "./CheckTiles.module.css";
@@ -16,7 +17,7 @@ function Tile({ check, report }: { check: CheckResult; report: Report }) {
       <div className={styles.score}>
         <strong className={styles.name}>{CHECK_NAMES[check.id]}</strong>
         <span className={styles.count} aria-hidden="true">
-          {check.status === CheckStatus.Unknown ? NO_COUNT : places}
+          {check.status === CheckStatus.Unknown ? NO_COUNT : <CountUp to={places} />}
         </span>
         <span className={styles.status}>{label}</span>
       </div>

@@ -4,8 +4,10 @@ import { FinePrint } from "@/components/ui/FinePrint";
 import { Sheet } from "@/components/ui/Sheet";
 import type { Report } from "@/scanner/types";
 import { CheckTiles } from "./CheckTiles";
+import { CopyButton } from "./CopyButton";
 import { FindingList } from "./FindingList";
-import { headline } from "./report-copy";
+import { headline, promptForAll } from "./report-copy";
+import styles from "./ReportView.module.css";
 import type { Source } from "./source";
 
 interface Props {
@@ -23,7 +25,13 @@ export function ReportView({ report, name, source, toolbar, leftOut }: Props) {
   const { title, text } = headline(report);
   return (
     <article>
-      <Cover subject={name} title={title} lead={text} before={toolbar} />
+      <Cover subject={name} title={title} lead={text} before={toolbar}>
+        {report.findings.length > 1 && (
+          <div className={styles.all}>
+            <CopyButton text={promptForAll(report.findings)} label={`Copy the fixes for all ${report.findings.length} problems`} />
+          </div>
+        )}
+      </Cover>
       <Sheet>
         <CheckTiles report={report} />
         {report.findings.length > 0 && <FindingList findings={report.findings} source={source} />}

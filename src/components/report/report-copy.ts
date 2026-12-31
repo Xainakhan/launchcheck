@@ -1,5 +1,5 @@
 import { Tone } from "@/components/ui/tone";
-import { CheckId, CheckStatus, Severity, Verdict, type Report } from "@/scanner/types";
+import { CheckId, CheckStatus, Severity, Verdict, type Finding, type Report } from "@/scanner/types";
 
 interface Look {
   label: string;
@@ -41,4 +41,10 @@ export function headline({ verdict, findings }: Report): { title: string; text: 
     case Verdict.NothingFound:
       return { title: "We found no problems", text: "That is a good sign, not a guarantee. We check for common mistakes and can miss others." };
   }
+}
+
+/** One prompt that covers every problem, the most urgent first. */
+export function promptForAll(findings: Finding[]): string {
+  const tasks = findings.map((f, i) => `# ${i + 1}. ${f.title}\n\n${f.prompt}`);
+  return [`This project has ${problems(findings.length)} to fix. Work through them one at a time, in this order, and tell me when each one is done.`, ...tasks].join("\n\n");
 }

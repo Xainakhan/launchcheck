@@ -1,48 +1,59 @@
-.steps {
-  margin-bottom: var(--space-5);
+.art {
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-large);
   background: var(--surface);
   box-shadow: var(--shadow);
-  font-size: var(--text-large);
+  overflow: clip;
+}
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: var(--space-6);
+  font: var(--lead);
 }
 .steps li {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
+  gap: var(--space-3);
   color: var(--soft);
+  transition: color var(--slow);
 }
-.steps li + li {
-  border-top: 1px solid var(--line);
-}
-.steps li::before {
-  content: "";
+.sign {
+  display: grid;
+  place-items: center;
   flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 3px solid var(--line);
+  width: var(--space-5);
+  height: var(--space-5);
+  border: 2px solid var(--line);
   border-radius: 50%;
+  transition:
+    background-color var(--slow),
+    border-color var(--slow);
 }
-.steps .past::before {
+.steps .past .sign {
   border-color: var(--ink);
   background: var(--ink);
+  color: var(--surface);
+}
+.steps .past .sign svg {
+  animation: pop 500ms var(--settle);
 }
 .steps .now {
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 600;
 }
-.steps .now::before {
+.steps .now .sign {
   border-color: var(--accent);
   border-right-color: transparent;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .steps .now::before {
-    animation: turn 0.9s linear infinite;
-  }
+  animation: turn 0.9s linear infinite;
 }
 @keyframes turn {
   to {
     rotate: 1turn;
+  }
+}
+@keyframes pop {
+  from {
+    scale: 0;
   }
 }

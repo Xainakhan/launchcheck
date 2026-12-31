@@ -5,6 +5,7 @@ import { cx } from "./cx";
 export enum ButtonVariant {
   Primary = "primary",
   Quiet = "quiet",
+  Inverse = "inverse",
 }
 
 interface Look {

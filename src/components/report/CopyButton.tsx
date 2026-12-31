@@ -1,4 +1,5 @@
 "use client";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react/dist/ssr";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 
@@ -8,14 +9,11 @@ enum CopyState {
   Failed = "failed",
 }
 
-const LABELS: Record<CopyState, string> = {
-  [CopyState.Idle]: "Copy prompt",
-  [CopyState.Copied]: "Copied",
-  [CopyState.Failed]: "Select the text to copy it",
-};
 const RESET_AFTER_MS = 2_500;
 
-export function CopyButton({ text }: { text: string }) {
+/** Copies `text`, and says so for a moment. */
+export function CopyButton({ text, label }: { text: string; label: string }) {
+  const labels: Record<CopyState, string> = { [CopyState.Idle]: label, [CopyState.Copied]: "Copied", [CopyState.Failed]: "Select the text to copy it" };
   const [state, setState] = useState(CopyState.Idle);
   useEffect(() => {
     if (state === CopyState.Idle) return;
@@ -28,9 +26,11 @@ export function CopyButton({ text }: { text: string }) {
       () => setState(CopyState.Copied),
       () => setState(CopyState.Failed),
     );
+  const Icon = state === CopyState.Copied ? CheckIcon : CopyIcon;
   return (
     <Button onClick={copy}>
-      <span aria-live="polite">{LABELS[state]}</span>
+      <Icon size={20} />
+      <span aria-live="polite">{labels[state]}</span>
     </Button>
   );
 }

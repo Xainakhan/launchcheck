@@ -1,11 +1,10 @@
 import { useEffect, useRef } from "react";
 import styles from "@/components/checker/Checker.module.css";
 import { ScanProgress, type StepLabel } from "@/components/checker/ScanProgress";
-import { BrandMark } from "@/components/layout/BrandMark";
-import header from "@/components/layout/SiteHeader.module.css";
+import { Brand } from "@/components/layout/Brand";
+import { TopBar } from "@/components/layout/TopBar";
 import { ReportView } from "@/components/report/ReportView";
 import { Button, ButtonVariant } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
 import { Cover } from "@/components/ui/Cover";
 import { FinePrint } from "@/components/ui/FinePrint";
 import { ScanStep } from "@/lib/scan-events";
@@ -85,14 +84,9 @@ export function App() {
 
   return (
     <>
-      <div className={header.header}>
-        <Container className={header.bar}>
-          <span className={header.brand}>
-            <BrandMark />
-            Launchcheck
-          </span>
-        </Container>
-      </div>
+      <TopBar>
+        <Brand />
+      </TopBar>
       <main ref={top} tabIndex={-1} className={styles.stage}>
         {view()}
       </main>

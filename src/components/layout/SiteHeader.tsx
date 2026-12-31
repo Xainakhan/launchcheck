@@ -1,27 +1,54 @@
 import Link from "next/link";
-import { Button, ButtonVariant } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
-import { AppPath } from "@/lib/paths";
-import { BrandMark } from "./BrandMark";
+import { Button, ButtonLink, ButtonVariant } from "@/components/ui/Button";
+import { AppPath, HomePart, toPart } from "@/lib/paths";
+import { Brand } from "./Brand";
 import styles from "./SiteHeader.module.css";
+import { TopBar } from "./TopBar";
 
-export function SiteHeader({ login }: { login?: string }) {
+const PARTS = [
+  { part: HomePart.Checks, name: "What we look for" },
+  { part: HomePart.How, name: "How it works" },
+];
+
+function Account({ login }: { login: string }) {
   return (
-    <div className={styles.header}>
-      <Container className={styles.bar}>
-        <Link href={AppPath.Home} className={styles.brand}>
-          <BrandMark />
-          Launchcheck
-        </Link>
-        {login && (
-          <form action={AppPath.Logout} method="post" className={styles.account}>
-            <span className={styles.login}>{login}</span>
-            <Button type="submit" variant={ButtonVariant.Quiet}>
-              Sign out
-            </Button>
-          </form>
-        )}
-      </Container>
-    </div>
+    <form action={AppPath.Logout} method="post" className={styles.account}>
+      <span className={styles.login}>{login}</span>
+      <Button type="submit" variant={ButtonVariant.Quiet}>
+        Sign out
+      </Button>
+    </form>
+  );
+}
+
+interface Props {
+  /** The name of the person who is signed in. */
+  login?: string;
+  canSignIn: boolean;
+}
+
+export function SiteHeader({ login, canSignIn }: Props) {
+  return (
+    <TopBar>
+      <Link href={AppPath.Home} className={styles.home}>
+        <Brand />
+      </Link>
+      {login ? (
+        <Account login={login} />
+      ) : (
+        <nav className={styles.nav} aria-label="Main">
+          {PARTS.map(({ part, name }) => (
+            <a key={part} className={styles.part} href={toPart(part)}>
+              {name}
+            </a>
+          ))}
+          {canSignIn && (
+            <ButtonLink href={AppPath.Login} variant={ButtonVariant.Quiet}>
+              Sign in
+            </ButtonLink>
+          )}
+        </nav>
+      )}
+    </TopBar>
   );
 }

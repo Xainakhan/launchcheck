@@ -1,0 +1,33 @@
+.checks {
+  display: grid;
+  gap: var(--space-5);
+}
+.check {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  overflow: clip;
+}
+.check:hover {
+  border-color: var(--ink);
+}
+.art {
+  display: grid;
+  place-items: center;
+  height: 15rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--stripe);
+}
+.name {
+  padding: var(--space-5) var(--space-5) 0;
+  font: var(--heading-5);
+}
+.about {
+  padding: var(--space-1) var(--space-5) var(--space-5);
+  color: var(--soft);
+}
+@media (min-width: 64rem) {
+  .checks {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

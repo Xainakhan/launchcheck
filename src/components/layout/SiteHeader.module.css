@@ -1,45 +1,33 @@
-.header {
-  border-bottom: 1px solid var(--line);
-}
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  min-height: 4rem;
-  padding-block: var(--space-2);
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: inherit;
-  font-size: var(--text-large);
-  font-weight: 750;
-  letter-spacing: -0.01em;
+.home {
   text-decoration: none;
 }
-.mark {
-  width: 1.6rem;
-  fill: none;
-  stroke-width: 3.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.lines {
-  stroke: var(--soft);
-  opacity: 0.55;
-}
-.tick {
-  stroke: var(--accent);
-}
+.nav,
 .account {
   display: flex;
   align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.account {
   gap: var(--space-3);
+}
+.part {
+  display: none;
+  color: var(--soft);
+  text-decoration: none;
+  transition: color var(--quick);
+}
+.part:hover {
+  color: var(--ink);
 }
 .login {
   color: var(--soft);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 45rem) {
+  .part {
+    display: block;
+  }
 }

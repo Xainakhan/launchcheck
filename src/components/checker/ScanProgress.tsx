@@ -1,6 +1,7 @@
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr";
+import { CodeSheet } from "@/components/art/CodeSheet";
 import { Button, ButtonVariant } from "@/components/ui/Button";
 import { Cover } from "@/components/ui/Cover";
-import { Sheet } from "@/components/ui/Sheet";
 import { ScanStep } from "@/lib/scan-events";
 import styles from "./ScanProgress.module.css";
 
@@ -20,6 +21,13 @@ function classFor(index: number, current: number): string | undefined {
   return index === current ? styles.now : undefined;
 }
 
+/** Moves for as long as the check runs. */
+const Scanning = () => (
+  <div className={styles.art} aria-hidden="true">
+    <CodeSheet busy />
+  </div>
+);
+
 interface Props {
   repo: string;
   step: ScanStep;
@@ -31,20 +39,18 @@ interface Props {
 export function ScanProgress({ repo, step, steps = SITE_STEPS, onCancel }: Props) {
   const current = steps.findIndex((s) => s.step === step);
   return (
-    <>
-      <Cover subject={repo} title="Checking your app" />
-      <Sheet>
-        <ol className={styles.steps} aria-live="polite">
-          {steps.map(({ step, label }, i) => (
-            <li key={step} className={classFor(i, current)} aria-current={i === current ? "step" : undefined}>
-              {label}
-            </li>
-          ))}
-        </ol>
-        <Button variant={ButtonVariant.Quiet} onClick={onCancel}>
-          Cancel
-        </Button>
-      </Sheet>
-    </>
+    <Cover subject={repo} title="Checking your app" aside={<Scanning />}>
+      <ol className={styles.steps} aria-live="polite">
+        {steps.map(({ step, label }, i) => (
+          <li key={step} className={classFor(i, current)} aria-current={i === current ? "step" : undefined}>
+            <span className={styles.sign}>{i < current && <CheckIcon size={16} weight="bold" />}</span>
+            {label}
+          </li>
+        ))}
+      </ol>
+      <Button variant={ButtonVariant.Quiet} onClick={onCancel}>
+        Cancel
+      </Button>
+    </Cover>
   );
 }

@@ -54,6 +54,8 @@ function entropy(s: string): number {
   return bits;
 }
 
+const looksRandom = (value: string) => /\d/.test(value) && /[a-z]/i.test(value) && entropy(value) >= RANDOM_ENTROPY;
+
 function jwtRole(payload: string): string | null {
   try {
     const data: unknown = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
@@ -110,9 +112,8 @@ export function findSecrets(files: Files): Hit[] {
         const [, name, , value] = m as unknown as [string, string, string, string];
         const lineStart = text.slice(text.lastIndexOf("\n", m.index) + 1, m.index);
         const inComment = /^\s*(\*|\/\/|#|<!--)/.test(lineStart);
-        const random = /\d/.test(value) && /[a-z]/i.test(value) && entropy(value) >= RANDOM_ENTROPY;
         const looksLikeCode = /^(https?:|\/|\.|@)|[()\s]/i.test(value) || /^[a-z]+\d{0,2}([-_.:]+([a-z]+\d{0,2}|\d{1,2}))+$/i.test(value);
-        if (random && !inComment && !looksLikeCode && !PLACEHOLDER.test(value) && !/public|publishable|anon/i.test(name + value))
+        if (looksRandom(value) && !inComment && !looksLikeCode && !PLACEHOLDER.test(value) && !/public|publishable|anon/i.test(name + value))
           add(RuleId.PossibleSecret, m.index + m[0].lastIndexOf(value), `${name} is written into the code`, value);
       }
     }
@@ -137,4 +138,36 @@ export function redact(text: string): string {
   for (const re of [...PROVIDERS.map((p) => p.re), JWT, DB_URL, GOOGLE]) out = out.replace(re, keepLines);
   out = out.replace(ASSIGNMENT, (whole: string, _name: string, _quote: string, value: string) => whole.replace(value, REMOVED_SECRET));
   return out.replace(/["'`][A-Za-z0-9+/=_-]{32,}["'`]/g, REMOVED_VALUE);
+}
+
+const HIDDEN = "••••••••";
+/** Files that hold settings, where a value can stand without quotes. */
+const SETTINGS_FILE = /(^|\/)(\.env[^/]*|\.npmrc|Dockerfile[^/]*)$|\.(ya?ml|toml|ini|conf|cfg|properties|tfvars|sh|bash)$/i;
+const ENV_FILE = /(^|\/)\.env[^/]*$/;
+/** The end of a name that says its value is secret. It has a limit, so very long lines stay quick to read. */
+const SECRET_NAME = "(?:secret|passw(?:or)?d|passphrase|api_?key|token|private_?key|credential)[A-Za-z0-9_-]{0,60}";
+const QUOTED_SECRET = new RegExp(`(${SECRET_NAME}["']?\\s{0,20}[:=]\\s{0,20})(["'\`])(?:(?!\\2)[^\\n])+`, "gi");
+const PLAIN_SECRET = new RegExp(`(${SECRET_NAME}[ \\t]{0,20}[:=][ \\t]{0,20})[^\\s"'\`][^\\s]*`, "gi");
+/** NAME=value as it is written in settings, even inside a text in code. */
+const INLINE_SECRET = /((?:SECRET|PASSWORD|PASSWD|PASS|KEY|TOKEN)[A-Z0-9_]{0,60}=)[^\s"'`\\;&]+/g;
+const ENV_VALUE = /^(\s*(?:export\s+)?[\w.-]+\s*=).+$/gm;
+const URL_PASSWORD = /(:\/\/[^\s:@/'"`]*:)[^\s@'"`]+(?=@)/g;
+const BEARER = /\b(Bearer\s+)[A-Za-z0-9._~+/=-]{8,}/g;
+const LONG_VALUE = /[A-Za-z0-9+/=_-]{32,}/g;
+
+/**
+ * Hides every value that could be a secret, for code that people see in a report.
+ * It hides more than `redact`, because a hidden harmless value costs nothing. Line numbers stay the same.
+ */
+export function hideSecrets(text: string, file: string): string {
+  let out = text.replace(PRIVATE_KEY_BLOCK, (block) => block.replace(/[^\n]+/g, HIDDEN));
+  if (ENV_FILE.test(file)) return out.replace(ENV_VALUE, `$1${HIDDEN}`);
+  out = out.replace(URL_PASSWORD, `$1${HIDDEN}`);
+  for (const re of [...PROVIDERS.map((p) => p.re), JWT, GOOGLE]) out = out.replace(re, mask);
+  out = out.replace(QUOTED_SECRET, (_whole, name: string, quote: string) => name + quote + HIDDEN);
+  if (SETTINGS_FILE.test(file)) out = out.replace(PLAIN_SECRET, `$1${HIDDEN}`);
+  return out
+    .replace(INLINE_SECRET, `$1${HIDDEN}`)
+    .replace(BEARER, `$1${HIDDEN}`)
+    .replace(LONG_VALUE, (value) => (looksRandom(value) ? HIDDEN : value));
 }

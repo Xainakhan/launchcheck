@@ -1,3 +1,4 @@
+import { ArrowRightIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
 import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink, ButtonVariant } from "@/components/ui/Button";
@@ -12,15 +13,19 @@ import { timeAgo } from "./time-ago";
 /** Shorter lists are quicker to read than to search. */
 const SEARCH_FROM = 7;
 
-function RepoRow({ repo: { fullName, isPrivate, language, pushedAt }, onPick }: { repo: RepoSummary; onPick: (repo: string) => void }) {
+function RepoCard({ repo: { fullName, isPrivate, language, pushedAt }, onPick }: { repo: RepoSummary; onPick: (repo: string) => void }) {
+  const [owner, name] = fullName.split("/");
   return (
     <li>
-      <button type="button" className={styles.repo} onClick={() => onPick(fullName)}>
-        <span className={styles.name}>
-          {fullName} {isPrivate && <Badge tone={Tone.Plain}>Private</Badge>}
+      <button type="button" className={styles.repo} aria-label={`Check ${fullName}`} onClick={() => onPick(fullName)}>
+        <span className={styles.owner}>
+          {owner}/ {isPrivate && <Badge tone={Tone.Plain}>Private</Badge>}
         </span>
+        <span className={styles.name}>{name}</span>
         <span className={styles.about}>{[language, pushedAt && `changed ${timeAgo(pushedAt)}`].filter(Boolean).join(", ")}</span>
-        <span className={styles.go}>Check</span>
+        <span className={styles.go}>
+          Check <ArrowRightIcon size={20} data-arrow />
+        </span>
       </button>
     </li>
   );
@@ -64,35 +69,36 @@ export function RepoPicker({ repos, wanted, usesAi, shareUrl, sharePrivateCode, 
   return (
     <>
       <Cover title={title} lead={lead}>
-        {found && (
-          <div className={styles.share}>
-            <Button onClick={() => onPick(found.fullName)}>Start the check</Button>
-          </div>
-        )}
-        {shareUrl && (
-          <div className={styles.share}>
-            <ButtonLink href={shareUrl} variant={ButtonVariant.Quiet}>
-              Choose private repos on GitHub
-            </ButtonLink>
+        {(found || shareUrl) && (
+          <div className={styles.actions}>
+            {found && (
+              <Button onClick={() => onPick(found.fullName)}>
+                Start the check
+                <ArrowRightIcon size={20} data-arrow />
+              </Button>
+            )}
+            {shareUrl && (
+              <ButtonLink href={shareUrl} variant={ButtonVariant.Quiet}>
+                Choose private repos on GitHub
+              </ButtonLink>
+            )}
           </div>
         )}
         {repos.length >= SEARCH_FROM && (
           <label className={styles.search}>
-            Find a repo
-            <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} autoComplete="off" spellCheck={false} />
+            <MagnifyingGlassIcon size={20} />
+            <input type="search" aria-label="Find a repo" placeholder="Find a repo" value={filter} onChange={(e) => setFilter(e.target.value)} autoComplete="off" spellCheck={false} />
           </label>
         )}
       </Cover>
       <Sheet>
-        <div className={styles.repos}>
-          {repos.length === 0 && <p className={styles.empty}>{shareUrl ? "There is nothing to check yet. Use the button above to share a private repo." : "You have no public repos yet."}</p>}
-          {repos.length > 0 && shown.length === 0 && <p className={styles.empty}>No repo matches &ldquo;{filter}&rdquo;.</p>}
-          <ul>
-            {shown.map((repo) => (
-              <RepoRow key={repo.fullName} repo={repo} onPick={onPick} />
-            ))}
-          </ul>
-        </div>
+        {repos.length === 0 && <p className={styles.empty}>{shareUrl ? "There is nothing to check yet. Use the button above to share a private repo." : "You have no public repos yet."}</p>}
+        {repos.length > 0 && shown.length === 0 && <p className={styles.empty}>No repo matches &ldquo;{filter}&rdquo;.</p>}
+        <ul className={styles.repos}>
+          {shown.map((repo) => (
+            <RepoCard key={repo.fullName} repo={repo} onPick={onPick} />
+          ))}
+        </ul>
         {asksToShare && (
           <label className={styles.consent}>
             <input type="checkbox" checked={sharePrivateCode} onChange={(e) => onSharePrivateCode(e.target.checked)} />

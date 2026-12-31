@@ -77,6 +77,6 @@ It reads code without running it. It can miss problems and raise false alarms. I
 - Code is unpacked in memory, never saved and never run, and dropped when the check ends. Size limits stop oversized archives.
 - Reports are not stored. Each one goes straight to the browser that asked for it, so nobody else can open it.
 - Private code goes to the AI only if you tick the box for it. Without that, reports on private repos use the ready-written explanations.
-- Found keys are cut to their first six characters before they reach a report. Code around a found key is never sent to the AI, and other code is searched for keys first.
+- Found keys are cut to their first six characters before they reach a report. The report also shows a few lines of code around each problem, with passwords, keys and every value of a `.env` file hidden (`hideSecrets` in `src/scanner/secrets.ts`). Code around a found key is never sent to the AI, and other code is searched for keys first.
 - The sign-in cookie is encrypted and cannot be read by scripts. Signing out also ends the GitHub access.
 - Every page has a content security policy. Checks and sign-ins are rate limited.

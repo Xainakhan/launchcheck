@@ -1,6 +1,7 @@
 import { ADVICE } from "./advice";
 import { Project } from "./code";
 import { findOpenTables } from "./database";
+import { withExcerpts } from "./excerpts";
 import { toFindings } from "./findings";
 import { checkRoutes } from "./routes";
 import { findSecrets } from "./secrets";
@@ -70,5 +71,5 @@ export function scan(files: Files): Report {
   ];
   const checks = outlooks.map((outlook) => toResult(findings, outlook));
 
-  return { verdict: toVerdict(findings, checks), findings, checks, filesRead: files.size, routesRead: routes };
+  return { verdict: toVerdict(findings, checks), findings: withExcerpts(findings, files), checks, filesRead: files.size, routesRead: routes };
 }

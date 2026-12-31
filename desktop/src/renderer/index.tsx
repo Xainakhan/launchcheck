@@ -1,4 +1,5 @@
-import "@fontsource-variable/schibsted-grotesk";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import { createRoot } from "react-dom/client";
 import type { DesktopApi } from "../shared/desktop-api";
 import "@/app/globals.css";

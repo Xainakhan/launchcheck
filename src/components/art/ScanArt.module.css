@@ -1,0 +1,104 @@
+.art {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: clip;
+}
+.art[data-paused="true"] * {
+  animation-play-state: paused;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--line);
+  color: var(--soft);
+  font: var(--caption);
+}
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  transition: background-color var(--quick);
+}
+.toggle:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+.note {
+  position: absolute;
+  right: 0;
+  display: grid;
+  justify-items: end;
+  font: var(--caption-strong);
+  animation: note var(--round) var(--at) var(--settle) infinite both;
+}
+.problem,
+.fixed {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  color: var(--white);
+}
+.problem {
+  background: var(--accent);
+  opacity: 0;
+  animation: problem var(--round) var(--at) infinite both;
+}
+.fixed {
+  background: var(--ink);
+  animation: fixed var(--round) var(--at) infinite both;
+}
+@keyframes note {
+  0%,
+  96%,
+  100% {
+    opacity: 0;
+    scale: 0.8;
+  }
+  5%,
+  90% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes problem {
+  0%,
+  46% {
+    opacity: 1;
+  }
+  47%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes fixed {
+  0%,
+  46% {
+    opacity: 0;
+  }
+  47%,
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note,
+  .problem,
+  .fixed {
+    animation: none;
+  }
+  .toggle {
+    display: none;
+  }
+}

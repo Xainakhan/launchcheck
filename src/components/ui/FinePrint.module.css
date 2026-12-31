@@ -1,7 +1,6 @@
 .fine {
-  max-width: 44rem;
+  max-width: var(--measure);
   margin-top: var(--space-6);
   color: var(--soft);
-  font-size: var(--text-small);
-  text-wrap: pretty;
+  font: var(--caption);
 }

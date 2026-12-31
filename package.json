@@ -12,7 +12,9 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "@babel/parser": "^8.1.9",
-    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "@fontsource-variable/geist": "^6.0.2",
+    "@fontsource-variable/geist-mono": "^6.0.2",
+    "@phosphor-icons/react": "^2.1.10",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
     "next": "^16.5.3",
