@@ -1,4 +1,6 @@
 node_modules
+desktop/dist
+desktop/release
 .next
 next-env.d.ts
 *.tsbuildinfo

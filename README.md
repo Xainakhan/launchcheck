@@ -38,6 +38,23 @@ An older GitHub OAuth app still works for public repos. Leave `GITHUB_APP_SLUG` 
 4. Add an Upstash Redis store from the Vercel Marketplace. Without it, rate limits are counted per server and can be passed.
 5. Set a monthly spending limit in the Claude Console if you use `ANTHROPIC_API_KEY`.
 
+## Desktop app (works offline)
+
+The app in `desktop` checks a folder on your computer with the same scanner and report. It has no sign-in, sends nothing anywhere and uses the ready-written explanations.
+
+```
+npm install
+cd desktop
+npm install
+npm start
+```
+
+`npm run package` makes `desktop/release/Launchcheck.exe` for Windows, one file that runs without installing. It is not signed, so Windows may warn about it the first time. `npm test` in `desktop` runs the tests for reading folders.
+
+- It leaves out files that git ignores, such as `.env.local`, because they are not uploaded with your code. The report says how many. A file that git already has is checked, even if a later rule ignores it.
+- It never follows links out of the folder, and never runs git or anything else in it.
+- The window can only show the app's own files. Every internet request is stopped.
+
 ## What it can read
 
 | Check | Works on |

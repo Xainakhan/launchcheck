@@ -15,9 +15,11 @@ interface Props {
   source?: Source;
   /** Buttons above the title. */
   toolbar?: ReactNode;
+  /** What was left out of this check, shown under the report. */
+  leftOut?: ReactNode;
 }
 
-export function ReportView({ report, name, source, toolbar }: Props) {
+export function ReportView({ report, name, source, toolbar, leftOut }: Props) {
   const { title, text } = headline(report);
   return (
     <article>
@@ -25,6 +27,7 @@ export function ReportView({ report, name, source, toolbar }: Props) {
       <Sheet>
         <CheckTiles report={report} />
         {report.findings.length > 0 && <FindingList findings={report.findings} source={source} />}
+        {leftOut && <FinePrint>{leftOut}</FinePrint>}
         <FinePrint>
           We read {report.filesRead} {report.filesRead === 1 ? "file" : "files"} as they are now. We don&rsquo;t look at older versions, where a deleted key can still be found. We read code without running it, so a problem here can be a false alarm,
           and we can miss real ones.

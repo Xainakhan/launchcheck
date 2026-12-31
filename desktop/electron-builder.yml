@@ -1,0 +1,26 @@
+appId: app.launchcheck.desktop
+productName: Launchcheck
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - package.json
+  - "!node_modules/**"
+npmRebuild: false
+electronLanguages: en-US
+win:
+  target: portable
+  icon: build/icon.png
+# One file that starts without installing anything.
+portable:
+  artifactName: Launchcheck.exe
+# Closes the ways to start the installed app as a plain Node.js program or with changed code.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false

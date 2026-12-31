@@ -1,0 +1,25 @@
+{
+  "name": "launchcheck-desktop",
+  "productName": "Launchcheck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Checks an app folder for security mistakes, on this computer and without the internet.",
+  "author": "Launchcheck",
+  "type": "module",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "package": "npm run build && electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "ignore": "^7.0.18",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
