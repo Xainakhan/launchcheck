@@ -51,6 +51,8 @@ npm start
 
 `npm run package` makes `desktop/release/Launchcheck.exe` for Windows, one file that runs without installing. It is not signed, so Windows may warn about it the first time. `npm test` in `desktop` runs the tests for reading folders.
 
+The website's "Download for Windows" button gets `Launchcheck.exe` from the newest release on GitHub. To publish a new version, open https://github.com/Xainakhan/launchcheck/releases/new, add a new tag, attach `Launchcheck.exe` and press "Publish release". Keep the file name, because the button looks for it.
+
 - It leaves out files that git ignores, such as `.env.local`, because they are not uploaded with your code. The report says how many. A file that git already has is checked, even if a later rule ignores it.
 - It never follows links out of the folder, and never runs git or anything else in it.
 - The window can only show the app's own files. Every internet request is stopped.

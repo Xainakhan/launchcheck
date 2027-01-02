@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, Menu, session, type IpcMainInvokeEvent } from "electron";
 import { Channel } from "../shared/desktop-api";
 import { HOME_URL, isAppUrl, registerScheme, servePages } from "./app-pages";
-import { lockDownContents, lockDownSession } from "./lock-down";
+import { cutNetwork, lockDownContents, lockDownSession } from "./lock-down";
 import { ScanJob } from "./scan-job";
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -57,6 +57,7 @@ function start(): void {
   openWindow();
 }
 
+cutNetwork();
 registerScheme();
 if (!app.requestSingleInstanceLock()) app.quit();
 else {

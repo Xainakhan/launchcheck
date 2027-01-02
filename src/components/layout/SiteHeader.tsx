@@ -8,6 +8,7 @@ import { TopBar } from "./TopBar";
 const PARTS = [
   { part: HomePart.Checks, name: "What we look for" },
   { part: HomePart.How, name: "How it works" },
+  { part: HomePart.Desktop, name: "Desktop app" },
 ];
 
 function Account({ login }: { login: string }) {

@@ -20,3 +20,10 @@
   color: var(--soft);
   list-style: decimal;
 }
+.desktop {
+  padding-top: var(--space-2);
+  color: var(--soft);
+}
+.desktop a {
+  color: var(--ink);
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { ScanArt } from "@/components/art/ScanArt";
 import styles from "@/components/checker/Checker.module.css";
 import { ScanProgress, type StepLabel } from "@/components/checker/ScanProgress";
 import { Brand } from "@/components/layout/Brand";
@@ -30,7 +31,7 @@ function describeLeftOut({ ignored, ignoredSettings, unreadable }: LeftOut): str
 
 function Start({ onChoose }: { onChoose: () => void }) {
   return (
-    <Cover title="Is your AI-built app ready to go online?" lead="Choose the folder that holds your app. We look for the security mistakes that AI tools often leave behind, and tell you how to fix each one.">
+    <Cover large title="Find the security holes in your app before strangers do" lead="Choose the folder of your app. See what is wrong and copy the fix." aside={<ScanArt />}>
       <div className={styles.actions}>
         <Button onClick={onChoose}>Choose a folder</Button>
       </div>

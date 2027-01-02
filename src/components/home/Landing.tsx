@@ -6,6 +6,7 @@ import { Notice } from "@/components/ui/Notice";
 import { AppPath } from "@/lib/paths";
 import { Checks } from "./Checks";
 import { ClosingCall } from "./ClosingCall";
+import { DesktopApp } from "./DesktopApp";
 import styles from "./Landing.module.css";
 import { LinkHelp } from "./LinkHelp";
 import { RepoForm } from "./RepoForm";
@@ -45,6 +46,7 @@ export function Landing({ wanted, message, canSignIn, readsPrivate }: Props) {
       </Cover>
       <Checks />
       <Steps />
+      <DesktopApp />
       <ClosingCall />
       <Container className={styles.end}>
         <FinePrint>
